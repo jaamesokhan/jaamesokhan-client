@@ -192,12 +192,17 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     }
 
     fun selectFilter(labelId: Int?) {
-        activeFilterLabelId = labelId
+        activeFilterLabelId = labelId.takeUnless { it == activeFilterLabelId }
     }
 
     fun openItemActions(itemId: Int) {
         activeItemId = itemId
         sheet = BookmarkCategorySheetType.ITEM_ACTIONS
+    }
+
+    fun openPickerFor(itemId: Int) {
+        activeItemId = itemId
+        openPicker()
     }
 
     fun openPicker() {

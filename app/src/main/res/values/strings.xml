@@ -214,4 +214,6 @@ https://myket.ir/app/ir.jaamebaade.jaamebaade_client
     <string name="SAVED_TO_CATEGORY_SUCCESS">ذخیره شد.</string>
     <string name="SAVE_MOMENT_TITLE">در کدام دسته ذخیره شود؟</string>
     <string name="NEW_CATEGORY_CHIP">دسته جدید</string>
+    <string name="RETRY_POET_DOWNLOAD">تلاش مجدد</string>
+    <string name="DELETE_CATEGORY_PROMPT">دستهٔ «%1$s» حذف شود؟ موارد آن باقی می‌مانند.</string>
 </resources>

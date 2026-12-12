@@ -14,10 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,22 +25,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.utility.toNavArgs
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
 import ir.jaamebaade.jaamebaade_client.view.components.base.SquareButton
 import ir.jaamebaade.jaamebaade_client.view.components.poet.ListItem
 import ir.jaamebaade.jaamebaade_client.viewmodel.PoetDetailViewModel
 import kotlinx.coroutines.launch
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 /** Keeps the shuffle FAB clear of the floating bottom-nav bar. */
 private val randomPoemFabBottomClearance = 58.dp
@@ -109,6 +109,7 @@ fun PoetDetailScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = randomPoemFabBottomClearance + 72.dp),
             modifier = modifier
                 .nestedScroll(topBarScrollConnection)
                 .padding(top = Dimens.space8)
@@ -170,10 +171,10 @@ fun PoetDetailScreen(
                 .align(Alignment.BottomEnd)
                 .padding(end = Dimens.space12, bottom = randomPoemFabBottomClearance),
             icon = Icons.Default.Shuffle,
-            backgroundColor = MaterialTheme.colorScheme.primary,
-            tint = MaterialTheme.colorScheme.onPrimary,
-            size = 64,
-            iconSize = 32,
+            backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            size = 48,
+            iconSize = 24,
             roundedCornerShapeSize = 15,
             contentDescription = stringResource(R.string.RANDOM_POEM),
             text = null,

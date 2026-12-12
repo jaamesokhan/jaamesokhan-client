@@ -3,15 +3,17 @@ package ir.jaamebaade.jaamebaade_client.view
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -19,25 +21,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,20 +46,15 @@ import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
 import ir.jaamebaade.jaamebaade_client.model.Poet
 import ir.jaamebaade.jaamebaade_client.model.Status
-import ir.jaamebaade.jaamebaade_client.ui.theme.SheetTopShape
-import ir.jaamebaade.jaamebaade_client.ui.theme.neutralN70
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.utility.DownloadStatus
 import ir.jaamebaade.jaamebaade_client.utility.toNavArgs
-import ir.jaamebaade.jaamebaade_client.view.components.LoadingIndicator
-import ir.jaamebaade.jaamebaade_client.view.components.base.ListRowDivider
 import ir.jaamebaade.jaamebaade_client.view.components.DownloadablePoetItem
+import ir.jaamebaade.jaamebaade_client.view.components.LoadingIndicator
 import ir.jaamebaade.jaamebaade_client.view.components.ServerFailure
 import ir.jaamebaade.jaamebaade_client.viewmodel.PoetViewModel
-import kotlinx.coroutines.launch
 import java.io.File
-import ir.jaamebaade.jaamebaade_client.view.components.PoetBottomSheetContent
-import ir.jaamebaade.jaamebaade_client.view.components.PoetInfoButtonType
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import kotlinx.coroutines.launch
 
 @Composable
 fun DownloadablePoetsScreen(
@@ -75,7 +64,7 @@ fun DownloadablePoetsScreen(
 ) {
     val poets = poetViewModel.poets
     val fetchStatus = poetViewModel.poetFetchStatus
-    var searchQuery by remember { mutableStateOf("") }
+    val searchQuery = poetViewModel.searchQuery
     val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(modifier = modifier
@@ -84,20 +73,18 @@ fun DownloadablePoetsScreen(
 
         TextField(
             value = searchQuery,
-            onValueChange = {
-                searchQuery = it
-                poetViewModel.updateSearchQuery(it)
-            },
+            onValueChange = poetViewModel::updateSearchQuery,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.space16)
                 .background(Color.Transparent),
-            shape = RoundedCornerShape(15.dp),
+            singleLine = true,
+            shape = RoundedCornerShape(50),
             colors = TextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onBackground,
                 unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 disabledContainerColor = Color.Transparent,
                 errorContainerColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
@@ -107,8 +94,7 @@ fun DownloadablePoetsScreen(
             leadingIcon = {
                 if (searchQuery.isNotEmpty())
                     IconButton(onClick = {
-                        searchQuery = ""
-                        poetViewModel.updateSearchQuery(searchQuery)
+                        poetViewModel.updateSearchQuery("")
                     }) {
                         Icon(
                             imageVector = Icons.Default.Close, contentDescription = stringResource(
@@ -117,15 +103,7 @@ fun DownloadablePoetsScreen(
                         )
                     }
                 else
-                    IconButton(onClick = {
-
-                    }) {
-                        Icon(
-                            modifier = Modifier.size(24.dp),
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.SEARCH_BAR_HINT)
-                        )
-                    }
+                    Icon(Icons.Default.Search, contentDescription = null)
             },
             placeholder = {
                 Text(
@@ -154,7 +132,6 @@ fun DownloadablePoetsScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DownloadablePoetsList(
     viewModel: PoetViewModel,
@@ -165,64 +142,31 @@ private fun DownloadablePoetsList(
     val context = LocalContext.current
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-    val bottomSheetState = rememberModalBottomSheetState()
-    var showBottomSheet by remember { mutableStateOf(false) }
-    var clickedPoet by remember { mutableStateOf<Poet?>(null) }
-
-    // Helper to get button type for a poet
-    fun getButtonType(poetId: String): PoetInfoButtonType {
-        return when (viewModel.downloadStatus[poetId]) {
-            DownloadStatus.Downloaded -> PoetInfoButtonType.OPEN
-            DownloadStatus.Downloading -> PoetInfoButtonType.LOADING
-            DownloadStatus.Failed -> PoetInfoButtonType.FAILED
-            else -> PoetInfoButtonType.ADD
-        }
-    }
-
-    // Helper to get button click action for a poet
-    fun getButtonClick(poet: Poet, closeSheet: Boolean = false): () -> Unit {
-        val status = viewModel.downloadStatus[poet.id.toString()]
-        return if (status == DownloadStatus.Downloaded) {
-            {
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(poets, key = { it.id }) { poet ->
+            val id = poet.id.toString()
+            val status = viewModel.downloadStatus[id] ?: DownloadStatus.NotDownloaded
+            DownloadablePoetItem(poet, status) {
                 coroutineScope.launch {
-                    val poetCategoryId = viewModel.getPoetCategoryId(poet.id)
-                    navController.navigate(
-                        "${AppRoutes.POET_CATEGORY_SCREEN}/${poet.id}/${
-                            intArrayOf(poetCategoryId).toNavArgs()
-                        }"
-                    )
-                    if (closeSheet) showBottomSheet = false
+                    when (viewModel.downloadStatus[id]) {
+                        DownloadStatus.Downloaded -> {
+                            val root = viewModel.getPoetCategoryId(poet.id)
+                            navController.navigate(
+                                "${AppRoutes.POET_CATEGORY_SCREEN}/$id/${intArrayOf(root).toNavArgs()}"
+                            )
+                        }
+                        DownloadStatus.Downloading -> Unit
+                        else -> viewModel.importPoetData(poet, getInternalStorageDir(context))
+                    }
                 }
             }
-        } else {
-            {
-                coroutineScope.launch {
-                    val targetDir = getInternalStorageDir(context)
-                    viewModel.importPoetData(poet.id.toString(), targetDir)
-                }
-                if (closeSheet) showBottomSheet = false
-            }
         }
-    }
-
-    LazyColumn(userScrollEnabled = true, state = listState) {
-        itemsIndexed(poets) { index, poet ->
-            DownloadablePoetItem(
-                poet = poet,
-                viewModel.downloadStatus[poet.id.toString()] ?: DownloadStatus.NotDownloaded,
-                onButtonClick = getButtonClick(poet),
-                onItemClick = {
-                    showBottomSheet = true
-                    clickedPoet = poet
-                })
-            if (index != poets.size - 1) {
-                ListRowDivider()
-            }
-        }
-        item {
-            if (fetchStatus == Status.LOADING) {
-                LoadingIndicator()
-            }
+        if (fetchStatus == Status.LOADING) {
+            item { LoadingIndicator() }
         }
     }
     val shouldLoadMore = remember {
@@ -238,15 +182,6 @@ private fun DownloadablePoetsList(
         }
     }
 
-    if (showBottomSheet && clickedPoet != null) {
-        DownloadablePoetOptionsBottomSheet(
-            poet = clickedPoet!!,
-            onDismiss = { showBottomSheet = false },
-            sheetState = bottomSheetState,
-            buttonType = getButtonType(clickedPoet!!.id.toString()),
-            onButtonClick = getButtonClick(clickedPoet!!, closeSheet = true)
-        )
-    }
 }
 
 @Composable
@@ -265,34 +200,4 @@ private fun getInternalStorageDir(context: Context): File {
         dir.mkdirs()
     }
     return dir
-}
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DownloadablePoetOptionsBottomSheet(
-    poet: Poet,
-    onDismiss: () -> Unit,
-    sheetState: SheetState,
-    showHeader: Boolean = true,
-    showDescription: Boolean = true,
-    buttonType: PoetInfoButtonType = PoetInfoButtonType.ADD,
-    onButtonClick: () -> Unit
-) {
-    ModalBottomSheet(
-        shape = SheetTopShape,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.neutralN70) },
-        containerColor = if (showHeader) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background,
-        onDismissRequest = onDismiss, sheetState = sheetState
-    ) {
-        PoetBottomSheetContent(
-            poet = poet,
-            showHeader = showHeader,
-            showDescription = showDescription,
-            headerText = stringResource(R.string.DOWNLOAD_NEW_POET),
-            buttonType = buttonType,
-            onButtonClick = onButtonClick,
-            onHeaderIconClick = onDismiss
-        )
-    }
 }

@@ -52,12 +52,10 @@ fun LabeledCardItem(
             labels.forEach { label ->
                 CategoryTagPill(name = label.name, color = label.color)
             }
-            if (labels.isEmpty()) {
-                AddToCategoryPill(
-                    text = stringResource(R.string.ADD_TO_CATEGORY_PILL),
-                    onClick = onAddToCategoryClick,
-                )
-            }
+            AddToCategoryPill(
+                text = stringResource(R.string.ADD_TO_CATEGORY_PILL),
+                onClick = onAddToCategoryClick,
+            )
         }
     }
 }
