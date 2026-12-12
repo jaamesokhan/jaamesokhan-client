@@ -108,7 +108,7 @@ fun OptionDropDown(
                             )
                         }
                         if (index < options.lastIndex) {
-                            HorizontalDivider(modifier = Modifier.padding(start = 58.dp))
+                            HorizontalDivider(modifier = Modifier.padding(start = 58.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                         }
                     }
                 }

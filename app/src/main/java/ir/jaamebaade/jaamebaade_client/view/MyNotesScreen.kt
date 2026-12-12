@@ -139,7 +139,7 @@ fun MyNotesScreen(
                         showBottomSheet = false
                     }
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                         modifier = Modifier.padding(start = Dimens.space20, end = Dimens.space4)
                     )
                     BottomSheetListItem(

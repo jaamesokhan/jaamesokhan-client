@@ -95,7 +95,7 @@ fun NotesBottomSheet(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
 
             LazyColumn(
                 state = listState,
@@ -113,7 +113,7 @@ fun NotesBottomSheet(
                         )
                         if (index != comments.lastIndex) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                                 modifier = Modifier.padding(horizontal = Dimens.space34)
                             )
                         }

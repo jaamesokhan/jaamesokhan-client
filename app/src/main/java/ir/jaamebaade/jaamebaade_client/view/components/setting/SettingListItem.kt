@@ -8,5 +8,5 @@ fun SettingListItem(
     leadingIcon: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
-    MenuItem(title = title, showDivider = false, leadingIcon = leadingIcon, onClick = onClick)
+    MenuItem(title = title, leadingIcon = leadingIcon, onClick = onClick)
 }

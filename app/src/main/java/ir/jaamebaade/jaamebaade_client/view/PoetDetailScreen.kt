@@ -1,15 +1,18 @@
 package ir.jaamebaade.jaamebaade_client.view
 
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -25,6 +28,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,16 +38,11 @@ import androidx.navigation.NavController
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.utility.toNavArgs
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
-import ir.jaamebaade.jaamebaade_client.view.components.base.SquareButton
 import ir.jaamebaade.jaamebaade_client.view.components.poet.ListItem
 import ir.jaamebaade.jaamebaade_client.viewmodel.PoetDetailViewModel
 import kotlinx.coroutines.launch
-
-/** Keeps the shuffle FAB clear of the floating bottom-nav bar. */
-private val randomPoemFabBottomClearance = 58.dp
 
 @Composable
 fun PoetDetailScreen(
@@ -106,21 +105,20 @@ fun PoetDetailScreen(
         onTopBarRevealFractionChange(1f)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    val context = LocalContext.current
+    Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = randomPoemFabBottomClearance + 72.dp),
-            modifier = modifier
-                .nestedScroll(topBarScrollConnection)
-                .padding(top = Dimens.space8)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize().nestedScroll(topBarScrollConnection),
         ) {
-            itemsIndexed(categories) { index, categoryWithCount ->
+            items(categories) { categoryWithCount ->
                 ListItem(
                     title = categoryWithCount.category.text,
                     subtitle = categoryWithCount.poemCount.toPersianNumber() + " " + stringResource(
                         R.string.POEM
                     ),
-                    showDivider = index != categories.size - 1,
                     leadingIcon = {
                         Icon(
                             painter = painterResource(id = R.drawable.my_poets),
@@ -140,17 +138,11 @@ fun PoetDetailScreen(
                     }
                 )
             }
-            if (categories.isNotEmpty() && poems.itemCount > 0) {
-                item {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                }
-            }
             items(poems.itemCount) { index ->
                 poems[index]?.let { poemWithVerse ->
                     ListItem(
                         title = poemWithVerse.poem.title,
                         subtitle = poemWithVerse.firstVerse.text,
-                        showDivider = index != poems.itemCount - 1,
                         leadingIcon = {
                             Icon(
                                 painter = painterResource(id = R.drawable.poem),
@@ -166,27 +158,24 @@ fun PoetDetailScreen(
                 }
             }
         }
-        SquareButton(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = Dimens.space12, bottom = randomPoemFabBottomClearance),
-            icon = Icons.Default.Shuffle,
-            backgroundColor = MaterialTheme.colorScheme.primaryContainer,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            size = 48,
-            iconSize = 24,
-            roundedCornerShapeSize = 15,
-            contentDescription = stringResource(R.string.RANDOM_POEM),
-            text = null,
-        ) {
-            coroutineScope.launch {
-                val poemWithPoet = viewModel.findShuffledPoem()
-                if (poemWithPoet != null) {
-                    navController.navigate("${AppRoutes.POEM}/${poemWithPoet.poet.id}/${poemWithPoet.poem.id}/-1")
-                } else {
-                    // TODO should this even be handled?
+        FloatingActionButton(
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            onClick = {
+                coroutineScope.launch {
+                    val poemId = viewModel.findShuffledPoem()
+                    if (poemId != null) {
+                        navController.navigate("${AppRoutes.POEM}/$poetId/$poemId/-1") {
+                            launchSingleTop = true
+                        }
+                    } else {
+                        Toast.makeText(context, R.string.POEM_NOT_AVAILABLE, Toast.LENGTH_SHORT).show()
+                    }
                 }
-            }
+            },
+        ) {
+            Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.RANDOM_POEM))
         }
     }
 }

@@ -45,7 +45,7 @@ fun MenuRowItem(
                 )
             }
             if (includeBottomLine) {
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp))
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
             }
         }
     }

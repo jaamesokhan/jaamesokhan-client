@@ -22,6 +22,6 @@ fun ListRowDivider(startIndent: Dp = 90.dp) {
             top = Dimens.space6,
             bottom = Dimens.space6
         ),
-        color = MaterialTheme.colorScheme.outline
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     )
 }

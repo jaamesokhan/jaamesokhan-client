@@ -24,11 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.model.Poet
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.view.components.base.ComposableSquareButton
 import ir.jaamebaade.jaamebaade_client.view.components.base.ComposableSquareButtonStyle
 import ir.jaamebaade.jaamebaade_client.view.components.base.RectangularButton
 import ir.jaamebaade.jaamebaade_client.view.components.base.SquareImage
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 enum class PoetInfoButtonType {
     ADD, OPEN, LOADING, FAILED, DELETE
@@ -74,7 +74,7 @@ fun PoetBottomSheetContent(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
         }
         Column(
             modifier = Modifier

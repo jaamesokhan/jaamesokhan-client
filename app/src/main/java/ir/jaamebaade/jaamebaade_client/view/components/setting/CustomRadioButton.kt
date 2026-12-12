@@ -42,7 +42,7 @@ fun CustomRadioButton(
             )
         }
         if (showDivider) {
-            HorizontalDivider(modifier = Modifier.padding(start = 54.dp))
+            HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
         }
     }
 }

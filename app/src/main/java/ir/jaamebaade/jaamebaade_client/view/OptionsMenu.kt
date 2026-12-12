@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,10 +45,13 @@ fun OptionsMenu(
         containerColor = MaterialTheme.colorScheme.background,
     ) {
         val context = LocalContext.current
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             MenuItem(
                 title = stringResource(R.string.ADD_NEW_POET),
-                showDivider = true,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.AddCircleOutline,
@@ -66,7 +68,6 @@ fun OptionsMenu(
 
             MenuItem(
                 title = stringResource(R.string.RANDOM_POEM),
-                showDivider = true,
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.book_ribbon),
@@ -91,7 +92,6 @@ fun OptionsMenu(
 
             MenuItem(
                 title = stringResource(R.string.SEARCH),
-                showDivider = false,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -109,11 +109,9 @@ fun OptionsMenu(
 
 
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             MenuItem(
                 title = stringResource(R.string.SETTINGS),
-                showDivider = true,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Settings,
@@ -129,7 +127,6 @@ fun OptionsMenu(
             )
             MenuItem(
                 title = stringResource(R.string.ABOUT_US),
-                showDivider = true,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.PersonOutline,
@@ -145,7 +142,6 @@ fun OptionsMenu(
             )
             MenuItem(
                 title = stringResource(R.string.INTRO_TO_FRIEND),
-                showDivider = false,
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.intro_to_friends),

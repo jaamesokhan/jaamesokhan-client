@@ -233,7 +233,7 @@ fun SearchHistoryList(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.width(12.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
         }
         if (searchHistoryRecords.isEmpty()) {
             NotFoundBox()
