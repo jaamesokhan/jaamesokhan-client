@@ -128,7 +128,7 @@ fun BookmarkCategoriesScreen(
                             text = stringResource(
                                 if (tab == BookmarkCategoryTab.SAVE) R.string.NO_BOOKMARK else R.string.NO_HIGHLIGHTS_FOUND
                             ),
-                            style = MaterialTheme.typography.headlineLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                     } else {
@@ -136,12 +136,12 @@ fun BookmarkCategoriesScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.EMPTY_CATEGORY_TITLE),
-                                style = MaterialTheme.typography.headlineLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
                             Text(
                                 text = stringResource(R.string.EMPTY_CATEGORY_SUBTITLE),
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
                         }

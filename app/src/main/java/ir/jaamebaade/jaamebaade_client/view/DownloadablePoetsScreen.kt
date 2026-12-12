@@ -108,11 +108,11 @@ fun DownloadablePoetsScreen(
             placeholder = {
                 Text(
                     stringResource(R.string.POET_SEARCH_BAR_HINT),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
-            textStyle = MaterialTheme.typography.bodyLarge,
+            textStyle = MaterialTheme.typography.titleMedium,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
                 keyboardController?.hide()
@@ -190,7 +190,7 @@ private fun EmptyPoetResult() {
         contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxSize()
     ) {
-        Text(stringResource(R.string.NO_POET_FOUND))
+        Text(stringResource(R.string.NO_POET_FOUND), style = MaterialTheme.typography.titleMedium)
     }
 }
 

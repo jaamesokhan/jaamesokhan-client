@@ -3,11 +3,12 @@ package ir.jaamebaade.jaamebaade_client.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,15 +34,15 @@ import ir.jaamebaade.jaamebaade_client.repository.RandomPoemLayoutRepository
 import ir.jaamebaade.jaamebaade_client.repository.ThemeRepository
 import ir.jaamebaade.jaamebaade_client.ui.theme.AppThemeType
 import ir.jaamebaade.jaamebaade_client.ui.theme.CustomFonts
-import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
+import ir.jaamebaade.jaamebaade_client.view.components.RandomPoemLayoutPicker
+import ir.jaamebaade.jaamebaade_client.view.components.RandomPoemOptions
+import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
+import ir.jaamebaade.jaamebaade_client.view.components.rememberSampleRandomPoemPreview
 import ir.jaamebaade.jaamebaade_client.view.components.setting.CustomRadioButton
 import ir.jaamebaade.jaamebaade_client.view.components.setting.FontSizeSlider
 import ir.jaamebaade.jaamebaade_client.view.components.setting.SettingListItem
-import ir.jaamebaade.jaamebaade_client.view.components.RandomPoemLayoutPicker
-import ir.jaamebaade.jaamebaade_client.view.components.RandomPoemOptions
-import ir.jaamebaade.jaamebaade_client.view.components.rememberSampleRandomPoemPreview
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +70,7 @@ fun SettingsListScreen(
     var showBottomSheet by remember(openRandomSettings, openRandomLayout) {
         mutableStateOf(openRandomSettings || openRandomLayout)
     }
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shadowElevation = 4.dp
@@ -101,7 +102,7 @@ fun SettingsListScreen(
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(top = Dimens.space8)
                 .padding(horizontal = Dimens.space4)
 
@@ -113,7 +114,7 @@ fun SettingsListScreen(
                         painter = painterResource(id = R.drawable.theme),
                         contentDescription = stringResource(R.string.APP_THEME),
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }, onClick = {
                     showBottomSheet = true
@@ -132,7 +133,7 @@ fun SettingsListScreen(
                         painter = painterResource(id = R.drawable.book_ribbon),
                         contentDescription = stringResource(R.string.RANDOM_POEM_OPTIONS),
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }, onClick = {
                     showBottomSheet = true
@@ -151,7 +152,7 @@ fun SettingsListScreen(
                         painter = painterResource(id = R.drawable.poem),
                         contentDescription = stringResource(R.string.RANDOM_POEM_LAYOUT),
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }, onClick = {
                     showBottomSheet = true
@@ -171,7 +172,7 @@ fun SettingsListScreen(
                         contentDescription = stringResource(R.string.FONT),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(24.dp)
                             .graphicsLayer(scaleX = -1f)
                     )
                 }, onClick = {
@@ -190,7 +191,7 @@ fun SettingsListScreen(
                         painter = painterResource(id = R.drawable.font_size),
                         contentDescription = stringResource(R.string.FONT_SIZE),
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }, onClick = {
                     showBottomSheet = true
@@ -206,10 +207,11 @@ fun SettingsListScreen(
                 showBottomSheet = false
             },
         ) {
-            val sheetModifier = if (selectedSettingItem == SettingItem.RANDOM_POEM) {
-                Modifier
-            } else {
-                Modifier.selectableGroup()
+            val sheetModifier = when (selectedSettingItem) {
+                SettingItem.FONT, SettingItem.THEME ->
+                    Modifier.selectableGroup().verticalScroll(rememberScrollState())
+                SettingItem.FONT_SIZE -> Modifier.verticalScroll(rememberScrollState())
+                else -> Modifier // Random poem panels already scroll internally.
             }
             Column(modifier = sheetModifier) {
                 when (selectedSettingItem) {

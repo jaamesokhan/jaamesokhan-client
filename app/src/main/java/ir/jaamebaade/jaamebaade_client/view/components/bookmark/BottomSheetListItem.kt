@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.menuLabel
 
 @Composable
 fun BottomSheetListItem(
@@ -41,7 +41,7 @@ fun BottomSheetListItem(
             Spacer(modifier = Modifier.width(Dimens.space10))
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 24.sp)
+                style = MaterialTheme.typography.menuLabel
             )
 
         }

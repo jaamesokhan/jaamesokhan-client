@@ -5,21 +5,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
-import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.menuLabel
+import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 
 @Composable
 fun NewCategoryBottomSheet(
@@ -34,7 +37,7 @@ fun NewCategoryBottomSheet(
     val nameOk = name.trim().isNotEmpty()
 
     CustomBottomSheet(onDismissRequest = onCancel) {
-        Column(modifier = Modifier.padding(bottom = Dimens.space24)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Dimens.space24)) {
             Text(
                 text = stringResource(if (isEditing) R.string.EDIT_CATEGORY else R.string.NEW_CATEGORY),
                 style = MaterialTheme.typography.headlineSmall,
@@ -50,10 +53,11 @@ fun NewCategoryBottomSheet(
                 )
                 TextField(
                     value = name,
+                    textStyle = MaterialTheme.typography.menuLabel,
                     onValueChange = onNameChange,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    placeholder = { Text(stringResource(R.string.CATEGORY_NAME_HINT)) },
+                    placeholder = { Text(stringResource(R.string.CATEGORY_NAME_HINT), style = MaterialTheme.typography.menuLabel) },
                     colors = TextFieldDefaults.colors(
                         focusedTextColor = MaterialTheme.colorScheme.onBackground,
                         unfocusedTextColor = MaterialTheme.colorScheme.onBackground,

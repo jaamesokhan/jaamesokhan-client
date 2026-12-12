@@ -2,6 +2,7 @@ package ir.jaamebaade.jaamebaade_client.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 
 val defaultFont = CustomFonts.getDefaultFont()
 
@@ -126,3 +127,7 @@ val Typography = Typography(
         letterSpacing = defaultFont.specs.headline.large.letterSpacing
     )
 )
+
+/** Shared by interactive list rows and sheet actions. */
+val Typography.menuLabel: TextStyle
+    get() = bodyMedium.copy(fontSize = 15.sp, lineHeight = 24.sp)

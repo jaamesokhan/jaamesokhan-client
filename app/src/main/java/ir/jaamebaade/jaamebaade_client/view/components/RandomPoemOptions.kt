@@ -45,12 +45,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import ir.jaamebaade.jaamebaade_client.R
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.menuLabel
 import ir.jaamebaade.jaamebaade_client.utility.replaceToPersianNumber
 import ir.jaamebaade.jaamebaade_client.viewmodel.MyPoetsViewModel
 import ir.jaamebaade.jaamebaade_client.wrapper.CategoryGraphNode
 import java.time.LocalTime
 import java.util.Locale
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +109,7 @@ fun RandomPoemOptions(
                 Text(
                     modifier = Modifier.weight(1f),
                     text = stringResource(id = R.string.RANDOM_POEM_CATEGORY_SELECTION),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.menuLabel,
                     textAlign = TextAlign.Start
                 )
                 Icon(
@@ -161,7 +162,7 @@ fun RandomPoemOptions(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(id = R.string.DAILY_RANDOM_POEM_NOTIFICATION),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.menuLabel,
                         textAlign = TextAlign.Start
                     )
                     Spacer(modifier = Modifier.height(4.dp))

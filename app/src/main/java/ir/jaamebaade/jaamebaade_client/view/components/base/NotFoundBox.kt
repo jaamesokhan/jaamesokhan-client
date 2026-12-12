@@ -32,7 +32,7 @@ fun NotFoundBox() {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.NOT_FOUND),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }

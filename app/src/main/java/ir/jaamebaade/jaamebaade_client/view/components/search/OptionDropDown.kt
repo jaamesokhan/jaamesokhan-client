@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material3.Checkbox
@@ -24,10 +27,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
-import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.menuLabel
+import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 
 @Immutable
 data class DropDownToggleOption(
@@ -46,18 +52,22 @@ fun OptionDropDown(
     allOptionsKey: Int?,
 ) {
     Box(
-        modifier = Modifier.padding(Dimens.space8),
+        modifier = Modifier.padding(horizontal = Dimens.space8),
     ) {
         Row(
             modifier = Modifier
-                .clickable { onOpen() }
+                .clickable(onClick = onOpen)
+                .heightIn(min = 48.dp)
                 .padding(Dimens.space2),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = selectedText,
-                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.menuLabel,
                 color = MaterialTheme.colorScheme.tertiary,
             )
             Spacer(modifier = Modifier.width(4.dp))
@@ -72,48 +82,33 @@ fun OptionDropDown(
             CustomBottomSheet(
                 onDismissRequest = onClose
             ) {
-                LazyColumn (modifier = Modifier.fillMaxHeight(0.7f)){
-                    itemsIndexed(options) { _, option ->
+                LazyColumn(modifier = Modifier.fillMaxHeight(0.7f)) {
+                    itemsIndexed(options) { index, option ->
                         Row(
-                            modifier = Modifier
-                                .padding(Dimens.space8),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = option.selected.value,
-                                onCheckedChange = { isChecked ->
-                                    option.selected.value = isChecked
-
+                            modifier = Modifier.fillMaxWidth()
+                                .toggleable(value = option.selected.value, role = Role.Checkbox) { checked ->
                                     if (option.key == allOptionsKey) {
-                                        options.forEach { it.selected.value = isChecked }
+                                        options.forEach { it.selected.value = checked }
                                     } else {
-                                        if (!isChecked) {
-                                            options.firstOrNull { it.key == allOptionsKey }?.selected?.value =
-                                                false
-                                        } else {
-                                            val allSelected = options
-                                                .filter { it.key != allOptionsKey }
-                                                .all { it.selected.value }
-                                            if (allSelected) {
-                                                options.firstOrNull { it.key == allOptionsKey }?.selected?.value =
-                                                    true
-                                            }
-                                        }
+                                        option.selected.value = checked
+                                        options.firstOrNull { it.key == allOptionsKey }?.selected?.value =
+                                            options.all { it.key == allOptionsKey || it.selected.value }
                                     }
                                 }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+                                .heightIn(min = 52.dp)
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = option.selected.value, onCheckedChange = null)
+                            Spacer(modifier = Modifier.width(14.dp))
                             Text(
                                 text = option.text,
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                style = MaterialTheme.typography.menuLabel,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        if (option != options.last()) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = Dimens.space34),
-                                color = MaterialTheme.colorScheme.outline,
-                            )
+                        if (index < options.lastIndex) {
+                            HorizontalDivider(modifier = Modifier.padding(start = 58.dp))
                         }
                     }
                 }

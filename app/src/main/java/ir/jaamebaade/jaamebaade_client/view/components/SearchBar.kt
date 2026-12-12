@@ -33,7 +33,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,15 +47,17 @@ import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.model.Poet
 import ir.jaamebaade.jaamebaade_client.model.SearchHistoryRecord
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
 import ir.jaamebaade.jaamebaade_client.view.components.base.NotFoundBox
 import ir.jaamebaade.jaamebaade_client.view.components.search.DropDownToggleOption
 import ir.jaamebaade.jaamebaade_client.view.components.search.OptionDropDown
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @Composable
 fun SearchBar(
     modifier: Modifier,
     poets: List<Poet>,
+    poetFilter: List<Poet>,
     searchHistoryRecords: List<SearchHistoryRecord> = emptyList(),
     onSearchFilterChanged: (List<Poet>) -> Unit,
     onSearchQueryChanged: (String) -> Unit,
@@ -68,14 +69,15 @@ fun SearchBar(
     var query by rememberSaveable { mutableStateOf("") }
     var poetSelectionExpanded by remember { mutableStateOf(false) }
     val allPoetsOptionString = stringResource(R.string.SEARCH_ALL_POETS)
-    val poetOptions = remember {
-        mutableStateListOf(
-            DropDownToggleOption(
-                text = allPoetsOptionString,
-                key = null,
-            ),
-            *poets.map { DropDownToggleOption(text = it.name, key = it.id) }.toTypedArray()
-        )
+    val poetOptions = remember(poets, poetFilter, allPoetsOptionString) {
+        val ids = poetFilter.map { it.id }.toSet()
+        val all = ids.isEmpty() || poets.all { it.id in ids }
+        buildList {
+            add(DropDownToggleOption(allPoetsOptionString, null, mutableStateOf(all)))
+            poets.forEach { poet ->
+                add(DropDownToggleOption(poet.name, poet.id, mutableStateOf(all || poet.id in ids)))
+            }
+        }
     }
     var isSearchIconClicked by rememberSaveable { mutableStateOf(false) }
 
@@ -86,6 +88,7 @@ fun SearchBar(
     Column {
         TextField(
             value = query,
+            singleLine = true,
             onValueChange = {
                 query = it
                 onSearchQueryChanged(it)
@@ -137,11 +140,11 @@ fun SearchBar(
             placeholder = {
                 Text(
                     stringResource(R.string.SEARCH_BAR_HINT),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
-            textStyle = MaterialTheme.typography.bodyLarge,
+            textStyle = MaterialTheme.typography.titleMedium,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
                 onSearchQueryIconClicked(query) {
@@ -157,25 +160,25 @@ fun SearchBar(
                 .padding(horizontal = Dimens.space16),
             horizontalArrangement = Arrangement.Absolute.Left
         ) {
+            val selected = poetOptions.filter { it.key != null && it.selected.value }
             OptionDropDown(
-                selectedText = if (poetOptions.first().selected.value) {
-                    poetOptions.first().text
-                } else {
-                    if (poetOptions.none { it.selected.value }) {
-                        stringResource(R.string.EMPTY_SEARCH_FILTER)
-                    } else {
-                        poetOptions.filter { it.selected.value }.joinToString("/") { it.text }
-                    }
+                selectedText = when {
+                    poetOptions.first().selected.value -> allPoetsOptionString
+                    selected.isEmpty() -> stringResource(R.string.EMPTY_SEARCH_FILTER)
+                    selected.size == 1 -> selected.first().text
+                    else -> stringResource(R.string.SELECTED_POETS_COUNT, selected.size.toPersianNumber())
                 },
                 opened = poetSelectionExpanded,
                 onOpen = { poetSelectionExpanded = true },
                 onClose = {
+                    poetSelectionExpanded = false
+                    // An empty filter searches all poets in VerseRepository.
+                    if (selected.isEmpty()) poetOptions.forEach { it.selected.value = true }
+                    val selectedIds = selected.mapNotNull { it.key }.toSet()
+                    onSearchFilterChanged(poets.filter { it.id in selectedIds })
                     onSearchQueryIconClicked(query) {
                         isSearchIconClicked = true
                     }
-                    poetSelectionExpanded = false
-                    val filters = getSelectedPoets(poetOptions, poets)
-                    onSearchFilterChanged(filters)
                 },
                 options = poetOptions,
                 allOptionsKey = null,
@@ -281,16 +284,8 @@ private fun SearchHistoryRecordItem(
 
         Text(
             text = historyItem.query,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
     }
-}
-
-fun getSelectedPoets(
-    poetOptions: List<DropDownToggleOption>,
-    poets: List<Poet>
-): List<Poet> {
-    return poetOptions.filter { it.selected.value && it.key != null }
-        .map { poetOption -> poets.find { it.id == poetOption.key!! }!! }
 }

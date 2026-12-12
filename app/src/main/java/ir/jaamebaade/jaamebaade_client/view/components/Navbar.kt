@@ -7,13 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -128,7 +129,7 @@ fun Navbar(navController: NavController) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(88.dp)
+                            .heightIn(min = 68.dp)
                             .background(color = MaterialTheme.colorScheme.surface)
                             .padding(horizontal = Dimens.space8),
                         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -146,7 +147,7 @@ fun Navbar(navController: NavController) {
                                 contentDescription = stringResource(item.contentDescriptionResId),
                                 isSelected = isSelected,
                                 navController = navController,
-                                modifier = Modifier,
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -171,7 +172,7 @@ fun NavbarItem(
     modifier: Modifier = Modifier
 ) {
     Button(
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 68.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
         ),
@@ -190,8 +191,8 @@ fun NavbarItem(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxHeight()
-                .wrapContentWidth(),
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -201,13 +202,13 @@ fun NavbarItem(
                     .background(
                         if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
                     )
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = iconId),
                     contentDescription = contentDescription,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.neutralN70
                 )
             }
@@ -215,6 +216,9 @@ fun NavbarItem(
             Text(
                 text = contentDescription,
                 style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.neutralN70
             )
 
