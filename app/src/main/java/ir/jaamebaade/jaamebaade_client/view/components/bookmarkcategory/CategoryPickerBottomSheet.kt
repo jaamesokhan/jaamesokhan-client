@@ -39,7 +39,7 @@ fun CategoryPickerBottomSheet(
         Column {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             FlowRow(

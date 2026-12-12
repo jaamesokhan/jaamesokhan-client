@@ -246,22 +246,22 @@ object CustomFonts {
         specs = CustomFontSpecs(
             label = CustomFontAttributes(
                 small = CustomFontMeasures(
-                    fontSize = 14.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                 ),
                 medium = CustomFontMeasures(
-                    fontSize = 16.sp,
-                    lineHeight = 14.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Medium,
                 ),
                 large = CustomFontMeasures(
-                    fontSize = 18.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                 ),
             ),
             body = CustomFontAttributes(

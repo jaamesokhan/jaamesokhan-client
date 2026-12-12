@@ -37,7 +37,7 @@ fun NewCategoryBottomSheet(
         Column(modifier = Modifier.padding(bottom = Dimens.space24)) {
             Text(
                 text = stringResource(if (isEditing) R.string.EDIT_CATEGORY else R.string.NEW_CATEGORY),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(horizontal = Dimens.space24, vertical = Dimens.space8),
             )

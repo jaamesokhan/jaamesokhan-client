@@ -43,7 +43,7 @@ fun RectangularButton(
             containerColor = backgroundColor,
         ),
         shape = MaterialTheme.shapes.large,
-        contentPadding = PaddingValues(horizontal = Dimens.space20, vertical = Dimens.space16)
+        contentPadding = PaddingValues(horizontal = Dimens.space20, vertical = Dimens.space10)
     ) {
         Text(
             text = text,

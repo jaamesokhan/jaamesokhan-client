@@ -3,7 +3,10 @@ package ir.jaamebaade.jaamebaade_client.view.components.bookmark
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,14 +33,15 @@ fun BottomSheetListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.space28, vertical = Dimens.space16),
+                .heightIn(min = 48.dp)
+                .padding(horizontal = Dimens.space20, vertical = Dimens.space12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(imageVector = icon, contentDescription = null)
             Spacer(modifier = Modifier.width(Dimens.space10))
             Text(
                 text = text,
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 24.sp)
             )
 
         }

@@ -32,7 +32,7 @@ fun ManageCategoriesBottomSheet(
     val colors = MaterialTheme.colorScheme
     CustomBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surfaceContainer) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Text(title, style = MaterialTheme.typography.headlineSmall)
             LazyColumn(Modifier.weight(1f, fill = false).padding(vertical = 8.dp)) {
                 items(labels, key = { it.label.id }) { entry ->
                     Row(
@@ -42,7 +42,7 @@ fun ManageCategoriesBottomSheet(
                         ColorDot(color = entry.label.color, size = 10.dp)
                         Text(
                             text = entry.label.name,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f).clickable { onEdit(entry) }.padding(12.dp),
                         )
                         Text(

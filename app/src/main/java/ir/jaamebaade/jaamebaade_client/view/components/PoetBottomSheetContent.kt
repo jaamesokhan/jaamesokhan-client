@@ -55,7 +55,7 @@ fun PoetBottomSheetContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens.space8, vertical = Dimens.space12)
+                    .padding(horizontal = Dimens.space8, vertical = Dimens.space4)
                     .background(color = MaterialTheme.colorScheme.surface),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -70,7 +70,7 @@ fun PoetBottomSheetContent(
                 }
                 Text(
                     text = headerText,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
@@ -79,7 +79,7 @@ fun PoetBottomSheetContent(
         Column(
             modifier = Modifier
                 .background(color = MaterialTheme.colorScheme.background)
-                .padding(vertical = Dimens.space24)
+                .padding(vertical = Dimens.space12)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -90,11 +90,12 @@ fun PoetBottomSheetContent(
                 SquareImage(
                     imageUrl = poet.imageUrl,
                     contentDescription = poet.name,
-                    size = 89,
+                    size = 72,
+                    roundedCornerShapeSize = 36,
                 )
                 Text(
                     text = poet.name,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(Dimens.space16),
                 )

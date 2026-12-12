@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.model.Poet
@@ -47,7 +48,7 @@ fun PoetIconButton(poet: Poet, onLongClick: () -> Unit, onClick: () -> Unit) {
         avatar = {
             SquareImage(
                 imageUrl = poet.imageUrl,
-                contentDescription = poet.name,
+                contentDescription = null,
                 size = AVATAR_SIZE,
                 roundedCornerShapeSize = AVATAR_SIZE / 2,
             )
@@ -106,7 +107,7 @@ private fun PoetTile(
     onClick: () -> Unit,
     avatar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    labelWeight: FontWeight = FontWeight.Bold,
+    labelWeight: FontWeight = FontWeight.SemiBold,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
@@ -128,9 +129,11 @@ private fun PoetTile(
             avatar()
             Text(
                 text = label,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 fontWeight = labelWeight,
-                color = if (labelWeight == FontWeight.Bold) {
+                color = if (labelWeight == FontWeight.SemiBold) {
                     MaterialTheme.colorScheme.onBackground
                 } else {
                     MaterialTheme.colorScheme.outlineVariant
