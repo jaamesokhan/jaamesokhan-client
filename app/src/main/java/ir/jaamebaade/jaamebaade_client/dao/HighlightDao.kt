@@ -14,6 +14,14 @@ interface HighlightDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertHighlight(highlight: Highlight): Long
 
+    @Query("""
+        SELECT h.*, v.poem_id AS poemId, v.text FROM highlights h
+        JOIN verses v ON v.id = h.verse_id
+        WHERE :poemId IS NULL OR v.poem_id = :poemId
+        ORDER BY v.poem_id, v.verse_order, h.start_index
+    """)
+    fun lines(poemId: Int?): List<HighlightLine>
+
     @Update
     fun updateHighlights(highlights: List<Highlight>)
 
@@ -63,3 +71,9 @@ interface HighlightDao {
     )
     fun getHighlightsWithVersePoemPoet(): List<HighlightVersePoemPoet>
 }
+
+data class HighlightLine(
+    @androidx.room.Embedded val highlight: Highlight,
+    val poemId: Int,
+    val text: String,
+)

@@ -3,11 +3,12 @@ package ir.jaamebaade.jaamebaade_client.view
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,16 +43,19 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
@@ -69,6 +73,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import ir.jaamebaade.jaamebaade_client.R
@@ -80,15 +85,17 @@ import ir.jaamebaade.jaamebaade_client.model.VersePoemCategoriesPoet
 import ir.jaamebaade.jaamebaade_client.model.VerseWithHighlights
 import ir.jaamebaade.jaamebaade_client.model.toPathHeaderText
 import ir.jaamebaade.jaamebaade_client.repository.FontRepository
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.ui.theme.HighlightColors
 import ir.jaamebaade.jaamebaade_client.ui.theme.SheetTopShape
 import ir.jaamebaade.jaamebaade_client.ui.theme.primary20
 import ir.jaamebaade.jaamebaade_client.ui.theme.primary90
 import ir.jaamebaade.jaamebaade_client.view.components.AudioListItems
+import ir.jaamebaade.jaamebaade_client.view.components.HighlightAdjustmentToolbar
 import ir.jaamebaade.jaamebaade_client.view.components.NotesBottomSheet
 import ir.jaamebaade.jaamebaade_client.view.components.SelectionBottomSheet
 import ir.jaamebaade.jaamebaade_client.view.components.SelectionEndpoints
-import ir.jaamebaade.jaamebaade_client.view.components.HighlightAdjustmentToolbar
+import ir.jaamebaade.jaamebaade_client.view.components.SelectionHandle
 import ir.jaamebaade.jaamebaade_client.view.components.SelectionToolbar
 import ir.jaamebaade.jaamebaade_client.view.components.VerseItem
 import ir.jaamebaade.jaamebaade_client.view.components.VerseSelectionController
@@ -99,10 +106,10 @@ import ir.jaamebaade.jaamebaade_client.view.components.poem.PoemScreenActionHead
 import ir.jaamebaade.jaamebaade_client.view.components.poem.PoemScreenBottomToolBar
 import ir.jaamebaade.jaamebaade_client.view.components.poem.PoemScreenTitle
 import ir.jaamebaade.jaamebaade_client.view.components.poem.ToggleButtonItem
+import ir.jaamebaade.jaamebaade_client.view.components.selectionGesture
 import ir.jaamebaade.jaamebaade_client.viewmodel.AppNavHostViewModel
 import ir.jaamebaade.jaamebaade_client.viewmodel.PoemViewModel
 import ir.jaamebaade.jaamebaade_client.viewmodel.SelectionOptionViewModel
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -177,7 +184,10 @@ fun PoemScreen(
     var isDraggingSelection by remember { mutableStateOf(false) }
     var currentDragWindowPosition by remember { mutableStateOf(Offset.Zero) }
     var pendingSelection by remember { mutableStateOf<Map<Long, CharSpan>?>(null) }
-    var selectionToolbarPosition by remember { mutableStateOf(Offset.Zero) }
+    var selectionBounds by remember { mutableStateOf(Rect.Zero) }
+    var draggingStart by remember { mutableStateOf<Boolean?>(null) }
+    val currentVerses by rememberUpdatedState(versesWithHighlights)
+    val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
     var showMeaningSheet by remember { mutableStateOf(false) }
     var committedHighlights by remember { mutableStateOf<List<Highlight>?>(null) }
     var showHighlightCategoryPicker by remember { mutableStateOf(false) }
@@ -190,8 +200,30 @@ fun PoemScreen(
         pendingSelection = null
         showMeaningSheet = false
         selectionMeaningFetchStatus = Status.NOT_STARTED
+        if (committedHighlights != null) poemViewModel.fetchPoemVerses()
         committedHighlights = null
         showHighlightCategoryPicker = false
+    }
+
+    BackHandler(
+        enabled = (pendingSelection != null || committedHighlights != null) &&
+            !showMeaningSheet && !showHighlightCategoryPicker,
+        onBack = ::dismissSelection,
+    )
+
+    fun finishSelection(completed: Boolean) {
+        isDraggingSelection = false
+        draggingStart = null
+        val endpoints = selectionController.end() ?: return
+        if (!completed) return
+        val spans = resolveSelection(currentVerses, endpoints)?.filterValues { it.start < it.end } ?: return
+        selectionBounds = selectionController.bounds(spans) ?: return
+        pendingSelection = spans
+    }
+
+    LaunchedEffect(lazyListState.isScrollInProgress) {
+        if (lazyListState.isScrollInProgress && !isDraggingSelection &&
+            !showMeaningSheet && !showHighlightCategoryPicker) dismissSelection()
     }
 
     LaunchedEffect(isDraggingSelection) {
@@ -453,7 +485,12 @@ fun PoemScreen(
     }
 
     Column(
-        modifier = modifier
+        modifier = modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                if (pendingSelection != null || committedHighlights != null) dismissSelection()
+            }
+        }
     ) {
         Surface(
             shadowElevation = 4.dp
@@ -488,52 +525,30 @@ fun PoemScreen(
                 .onGloballyPositioned { lazyColumnCoordinates = it }
                 .pointerInput(selectMode) {
                     if (selectMode) return@pointerInput
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { offset ->
-                            val coordinates = lazyColumnCoordinates ?: return@detectDragGesturesAfterLongPress
-                            val windowPosition = coordinates.localToWindow(offset)
-                            currentDragWindowPosition = windowPosition
-                            isDraggingSelection = selectionController.start(windowPosition)
+                    selectionGesture(
+                        tap = tap@{ offset ->
+                            if (!showHighlights) return@tap
+                            val point = lazyColumnCoordinates?.localToWindow(offset) ?: return@tap
+                            val (id, char) = selectionController.exactHitTest(point) ?: return@tap
+                            val tapped = currentVerses.find { it.verse.id == id }?.highlights
+                                ?.find { char in it.startIndex until it.endIndex } ?: return@tap
+                            val group = resolveHighlightGroup(currentVerses, tapped)
+                            val spans = group.associate { it.verseId to CharSpan(it.startIndex, it.endIndex) }
+                            selectionBounds = selectionController.bounds(spans) ?: return@tap
+                            committedHighlights = group
                         },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            val coordinates = lazyColumnCoordinates ?: return@detectDragGesturesAfterLongPress
-                            val windowPosition = coordinates.localToWindow(change.position)
-                            currentDragWindowPosition = windowPosition
-                            selectionController.extendTo(windowPosition)
+                        start = start@{ offset ->
+                            val point = lazyColumnCoordinates?.localToWindow(offset) ?: return@start
+                            currentDragWindowPosition = point
+                            isDraggingSelection = selectionController.start(point)
                         },
-                        onDragEnd = {
-                            isDraggingSelection = false
-                            val endpoints = selectionController.end()
-                            val result = endpoints?.let { resolveSelection(versesWithHighlights, it) }
-                            val totalSelectedChars =
-                                result?.values?.sumOf { (it.end - it.start).coerceAtLeast(0) } ?: 0
-                            if (result != null && totalSelectedChars > 0) {
-                                selectionToolbarPosition = currentDragWindowPosition
-                                pendingSelection = result
-                            }
+                        move = move@{ offset ->
+                            val point = lazyColumnCoordinates?.localToWindow(offset) ?: return@move
+                            currentDragWindowPosition = point
+                            selectionController.extendTo(point)
                         },
-                        onDragCancel = {
-                            isDraggingSelection = false
-                            selectionController.cancel()
-                        }
+                        finish = ::finishSelection,
                     )
-                }
-                .pointerInput(selectMode, versesWithHighlights) {
-                    if (selectMode) return@pointerInput
-                    detectTapGestures(onTap = { offset ->
-                        val coordinates = lazyColumnCoordinates ?: return@detectTapGestures
-                        val windowPosition = coordinates.localToWindow(offset)
-                        val (verseId, charOffset) = selectionController.exactHitTest(windowPosition)
-                            ?: return@detectTapGestures
-                        val tapped = versesWithHighlights
-                            .find { it.verse.id == verseId }
-                            ?.highlights
-                            ?.find { charOffset >= it.startIndex && charOffset < it.endIndex }
-                            ?: return@detectTapGestures
-                        committedHighlights = resolveHighlightGroup(versesWithHighlights, tapped)
-                        selectionToolbarPosition = windowPosition
-                    })
                 }
                 .padding(Dimens.space10),
             state = lazyListState
@@ -564,7 +579,7 @@ fun PoemScreen(
                     },
                     verseStyle = verseStyle,
                     selectionController = selectionController,
-                    pendingSelectionSpan = pendingSelection?.get(verseWithHighlights.verse.id),
+                    pendingSelectionSpan = if (isDraggingSelection) null else pendingSelection?.get(verseWithHighlights.verse.id),
                 )
 
             }
@@ -584,18 +599,19 @@ fun PoemScreen(
         )
     } else if (committedHighlights != null) {
         val highlights = committedHighlights!!
-        val positionProvider = remember(selectionToolbarPosition) {
-            SelectionToolbarPositionProvider(selectionToolbarPosition)
-        }
-        Popup(
+        val positionProvider = SelectionToolbarPositionProvider(selectionBounds, gap)
+        if (!showHighlightCategoryPicker) Popup(
             popupPositionProvider = positionProvider,
+            properties = PopupProperties(dismissOnClickOutside = false),
             onDismissRequest = { dismissSelection() },
         ) {
             HighlightAdjustmentToolbar(
                 currentColor = highlights.firstOrNull()?.color ?: HighlightColors.Default.toArgb(),
                 onColorSelected = { color ->
                     poemViewModel.updateHighlightColor(highlights, color) { updated ->
-                        committedHighlights = updated
+                        if (committedHighlights?.firstOrNull()?.groupId == highlights.first().groupId) {
+                            committedHighlights = updated
+                        }
                     }
                 },
                 onCategoryClick = { showHighlightCategoryPicker = true },
@@ -614,11 +630,38 @@ fun PoemScreen(
     } else if (pendingSelection != null) {
         val selection = pendingSelection!!
         val selectedText = buildSelectedText(versesWithHighlights, selection)
-        val positionProvider = remember(selectionToolbarPosition) {
-            SelectionToolbarPositionProvider(selectionToolbarPosition)
+        for (fromStart in listOf(true, false)) {
+            val edge = if (fromStart) selection.entries.first() else selection.entries.last()
+            val index = if (fromStart) edge.value.start else edge.value.end - 1
+            // Keep the active handle alive if auto-scroll recycles the original verse.
+            val rect = if (draggingStart == fromStart) Rect(currentDragWindowPosition, 0f)
+                else selectionController.bounds(mapOf(edge.key to CharSpan(index, index + 1))) ?: continue
+            val x = if (fromStart) rect.right else rect.left
+            val point = Offset(x, rect.bottom)
+            androidx.compose.runtime.key(fromStart) {
+                SelectionHandle(
+                    point = if (draggingStart == fromStart) currentDragWindowPosition else point,
+                    onStart = {
+                        val fixedId = if (fromStart) selection.keys.last() else selection.keys.first()
+                        val fixedIndex = currentVerses.indexOfFirst { it.verse.id == fixedId }
+                        selectionController.startHandle(selection, fromStart, fixedIndex)
+                        currentDragWindowPosition = rect.center
+                        draggingStart = fromStart
+                        isDraggingSelection = true
+                        selectionController.extendTo(currentDragWindowPosition)
+                    },
+                    onMove = { delta ->
+                        currentDragWindowPosition += delta
+                        selectionController.extendTo(currentDragWindowPosition)
+                    },
+                    onFinish = ::finishSelection,
+                )
+            }
         }
-        Popup(
+        val positionProvider = SelectionToolbarPositionProvider(selectionBounds, gap, handles = true)
+        if (!isDraggingSelection) Popup(
             popupPositionProvider = positionProvider,
+            properties = PopupProperties(dismissOnClickOutside = false),
             onDismissRequest = { dismissSelection() },
         ) {
             SelectionToolbar(
@@ -646,11 +689,11 @@ fun PoemScreen(
     }
 }
 
-/** Anchors [SelectionToolbar] just above wherever the selection drag ended, clamped to stay
- * fully on screen. [windowPosition] is already in window coordinates, which is what
- * [PopupPositionProvider] expects. */
-private class SelectionToolbarPositionProvider(
-    private val windowPosition: Offset,
+/** Window coordinates include the complete visible lines, independent of drag direction. */
+internal class SelectionToolbarPositionProvider(
+    private val bounds: Rect,
+    private val gap: Int,
+    private val handles: Boolean = false,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -658,14 +701,18 @@ private class SelectionToolbarPositionProvider(
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
-        val gapPx = 24
-        val x = (windowPosition.x - popupContentSize.width / 2)
-            .toInt()
-            .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
-        val y = (windowPosition.y - popupContentSize.height - gapPx)
-            .toInt()
-            .coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0))
-        return IntOffset(x, y)
+        val maxX = (windowSize.width - popupContentSize.width - gap).coerceAtLeast(gap)
+        val x = (bounds.center.x - popupContentSize.width / 2).toInt().coerceIn(gap, maxX)
+        val above = bounds.top.toInt() - gap - popupContentSize.height
+        val below = bounds.bottom.toInt() + if (handles) gap * 2 else gap
+        val maxY = (windowSize.height - popupContentSize.height - gap).coerceAtLeast(gap)
+        val y = when {
+            above >= gap -> above
+            below <= maxY -> below
+            // A selection taller than the viewport leaves only the reader header free.
+            else -> gap
+        }
+        return IntOffset(x, y.coerceIn(gap, maxY))
     }
 }
 

@@ -24,8 +24,9 @@ import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.model.CharSpan
 import ir.jaamebaade.jaamebaade_client.model.Highlight
 import ir.jaamebaade.jaamebaade_client.model.Verse
+import ir.jaamebaade.jaamebaade_client.ui.theme.HighlightColors
+import ir.jaamebaade.jaamebaade_client.ui.theme.LocalDarkTheme
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
-
 
 @Composable
 fun VerseItem(
@@ -42,6 +43,7 @@ fun VerseItem(
     pendingSelectionSpan: CharSpan? = null,
     ) {
     val paddingFromStart = 14.dp
+    val dark = LocalDarkTheme.current
     val liveSelectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
     // While a drag is active, the controller tracks the live in-progress span. Once it ends,
     // that clears — but the toolbar/bottom sheet for the confirmed selection is still open, so
@@ -55,7 +57,7 @@ fun VerseItem(
             highlights.forEach {
                 addStyle(
                     style = SpanStyle(
-                        background = Color(it.color),
+                        background = HighlightColors.display(Color(it.color), dark),
                         fontWeight = FontWeight.Bold
                     ),
                     start = it.startIndex,

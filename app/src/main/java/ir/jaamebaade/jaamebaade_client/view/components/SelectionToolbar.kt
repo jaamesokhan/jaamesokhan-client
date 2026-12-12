@@ -2,13 +2,18 @@ package ir.jaamebaade.jaamebaade_client.view.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -42,14 +47,16 @@ fun SelectionToolbar(
     onMeaning: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp - 24).coerceAtLeast(1).dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shadowElevation = 8.dp,
-        tonalElevation = 8.dp,
+        shadowElevation = 3.dp,
+        tonalElevation = 3.dp,
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SelectionToolbarItem(
                 painter = painterResource(R.drawable.highlight),
@@ -83,13 +90,15 @@ internal fun SelectionToolbarItem(
     Column(
         modifier = Modifier
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .padding(horizontal = 7.dp, vertical = 4.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (painter != null) {
-            Icon(painter = painter, contentDescription = text, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(painter = painter, contentDescription = text, tint = tint, modifier = Modifier.size(18.dp))
         } else if (imageVector != null) {
-            Icon(imageVector = imageVector, contentDescription = text, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(imageVector = imageVector, contentDescription = text, tint = tint, modifier = Modifier.size(18.dp))
         }
         Text(text = text, style = MaterialTheme.typography.labelSmall, color = tint)
     }
@@ -102,6 +111,6 @@ internal fun SelectionToolbarDivider() {
             .padding(vertical = 8.dp)
             .width(1.dp)
             .height(24.dp)
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f))
     )
 }

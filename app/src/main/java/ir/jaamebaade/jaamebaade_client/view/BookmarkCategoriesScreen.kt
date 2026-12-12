@@ -35,6 +35,8 @@ import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
 import ir.jaamebaade.jaamebaade_client.model.MergedHighlight
 import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.HighlightColors
+import ir.jaamebaade.jaamebaade_client.ui.theme.LocalDarkTheme
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
 import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.CategoryFilterChip
 import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.CategoryPickerBottomSheet
@@ -247,7 +249,9 @@ fun BookmarkCategoriesScreen(
     }
 }
 
+@Composable
 private fun createMergedHighlightItemHeader(mergedHighlight: MergedHighlight): AnnotatedString {
+    val dark = LocalDarkTheme.current
     var res = AnnotatedString("")
     mergedHighlight.highlights.zip(mergedHighlight.verses)
         .forEach { (highlight, verse) ->
@@ -258,7 +262,7 @@ private fun createMergedHighlightItemHeader(mergedHighlight: MergedHighlight): A
                     append(verse.text.plus("\n"))
                 }
                 addStyle(
-                    style = SpanStyle(background = Color(highlight.color)),
+                    style = SpanStyle(background = HighlightColors.display(Color(highlight.color), dark)),
                     start = highlight.startIndex,
                     end = highlight.endIndex
                 )

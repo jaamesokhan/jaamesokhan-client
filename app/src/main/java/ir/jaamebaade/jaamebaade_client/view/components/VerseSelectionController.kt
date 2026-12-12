@@ -3,6 +3,7 @@ package ir.jaamebaade.jaamebaade_client.view.components
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
 import ir.jaamebaade.jaamebaade_client.model.CharSpan
@@ -74,6 +75,32 @@ class VerseSelectionController {
     fun unregisterLayout(verseId: Long) {
         verseLayouts.remove(verseId)
         selection.remove(verseId)
+    }
+
+    fun bounds(spans: Map<Long, CharSpan>): Rect? {
+        val rects = spans.mapNotNull { (id, span) ->
+            val info = verseLayouts[id] ?: return@mapNotNull null
+            if (!info.coordinates.isAttached || span.start >= span.end ||
+                span.end > info.text.length) return@mapNotNull null
+            val layout = info.layoutResult
+            val path = layout.getPathForRange(span.start, span.end).getBounds()
+            Rect(
+                info.coordinates.localToWindow(Offset(path.left, layout.getLineTop(layout.getLineForOffset(span.start)))),
+                info.coordinates.localToWindow(Offset(path.right, layout.getLineBottom(layout.getLineForOffset(span.end - 1)))),
+            )
+        }
+        if (rects.isEmpty()) return null
+        return Rect(rects.minOf { it.left }, rects.minOf { it.top },
+            rects.maxOf { it.right }, rects.maxOf { it.bottom })
+    }
+
+    /** Keep the opposite end anchored even when it has scrolled out of composition. */
+    fun startHandle(spans: Map<Long, CharSpan>, fromStart: Boolean, index: Int) {
+        val fixed = if (fromStart) spans.entries.last() else spans.entries.first()
+        anchorVerseId = fixed.key
+        anchorIndex = index
+        anchorWordStart = if (fromStart) fixed.value.end else fixed.value.start
+        anchorWordEnd = anchorWordStart
     }
 
     fun start(windowPosition: Offset): Boolean {
@@ -165,11 +192,12 @@ class VerseSelectionController {
      */
     fun exactHitTest(windowPosition: Offset): Pair<Long, Int>? {
         for ((verseId, info) in verseLayouts) {
+            if (!info.coordinates.isAttached || info.text.isEmpty()) continue
             val local = info.coordinates.windowToLocal(windowPosition)
             val size = info.coordinates.size
             if (local.x >= 0f && local.x <= size.width && local.y >= 0f && local.y <= size.height) {
-                val offset = info.layoutResult.getOffsetForPosition(local).coerceIn(0, info.text.length)
-                return verseId to offset
+                val offset = info.characterAt(local)
+                if (info.layoutResult.getBoundingBox(offset).contains(local)) return verseId to offset
             }
         }
         return null
@@ -179,10 +207,11 @@ class VerseSelectionController {
         if (verseLayouts.isEmpty()) return null
 
         for ((verseId, info) in verseLayouts) {
+            if (!info.coordinates.isAttached || info.text.isEmpty()) continue
             val local = info.coordinates.windowToLocal(windowPosition)
             val size = info.coordinates.size
             if (local.x >= 0f && local.x <= size.width && local.y >= 0f && local.y <= size.height) {
-                val offset = info.layoutResult.getOffsetForPosition(local).coerceIn(0, info.text.length)
+                val offset = info.characterAt(local)
                 return wordHit(verseId, info, offset)
             }
         }
@@ -193,6 +222,7 @@ class VerseSelectionController {
         var bestVerseId: Long? = null
         var bestDistance = Float.MAX_VALUE
         for ((verseId, info) in verseLayouts) {
+            if (!info.coordinates.isAttached || info.text.isEmpty()) continue
             val local = info.coordinates.windowToLocal(windowPosition)
             val size = info.coordinates.size
             val verticalDistance = when {
@@ -213,8 +243,15 @@ class VerseSelectionController {
             local.x.coerceIn(0f, size.width.toFloat()),
             local.y.coerceIn(0f, size.height.toFloat()),
         )
-        val offset = info.layoutResult.getOffsetForPosition(clampedLocal).coerceIn(0, info.text.length)
+        val offset = info.characterAt(clampedLocal)
         return wordHit(verseId, info, offset)
+    }
+
+    // Compose reports the nearest caret, which can be just after the touched RTL glyph.
+    private fun VerseLayoutInfo.characterAt(point: Offset): Int {
+        val caret = layoutResult.getOffsetForPosition(point)
+        return if (caret > 0 && layoutResult.getBoundingBox(caret - 1).contains(point)) caret - 1
+        else caret.coerceAtMost(text.lastIndex)
     }
 
     private fun wordHit(verseId: Long, info: VerseLayoutInfo, offset: Int): Hit {

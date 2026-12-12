@@ -104,8 +104,8 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     }
 
     fun refresh() {
-        loadLabels()
         loadItems()
+        if (tab != BookmarkCategoryTab.HIGHLIGHT) loadLabels()
     }
 
     private fun loadLabels() {
@@ -122,6 +122,7 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
                     BookmarkCategoryTab.HIGHLIGHT -> loadHighlightItems()
                 }
             }
+            if (tab == BookmarkCategoryTab.HIGHLIGHT) loadLabels()
         }
     }
 
@@ -150,6 +151,7 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     }
 
     private fun loadHighlightItems(): List<BookmarkCategoryItem> {
+        highlightRepository.normalizeLibrary()
         val labelsByHighlightId =
             labelRepository.getHighlightsWithLabels().associate { it.highlight.id to it.labels }
         val raw = highlightRepository.getAllHighlightsWithVersePoemPoet().map {
