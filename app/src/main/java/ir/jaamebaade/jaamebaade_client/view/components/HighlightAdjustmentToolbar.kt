@@ -3,10 +3,14 @@ package ir.jaamebaade.jaamebaade_client.view.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.ui.theme.HighlightColors
+import ir.jaamebaade.jaamebaade_client.ui.theme.LocalDarkTheme
 
 /**
  * Replaces [SelectionToolbar] once a highlight has been committed (with the default color):
@@ -38,29 +43,30 @@ fun HighlightAdjustmentToolbar(
     onRemove: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp - 24).coerceAtLeast(1).dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shadowElevation = 8.dp,
-        tonalElevation = 8.dp,
+        shadowElevation = 3.dp,
+        tonalElevation = 3.dp,
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HighlightColors.palette.forEach { color ->
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .size(24.dp)
+                        .clickable { onColorSelected(color.toArgb()) }
+                        .padding(horizontal = 5.dp, vertical = 12.dp)
+                        .size(23.dp)
                         .clip(CircleShape)
-                        .background(color)
+                        .background(HighlightColors.display(color, LocalDarkTheme.current))
                         .border(
                             width = if (color.toArgb() == currentColor) 2.dp else 0.dp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             shape = CircleShape,
                         )
-                        .clickable { onColorSelected(color.toArgb()) }
                 )
             }
             SelectionToolbarDivider()

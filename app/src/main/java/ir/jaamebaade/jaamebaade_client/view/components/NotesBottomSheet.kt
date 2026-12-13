@@ -37,9 +37,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import ir.jaamebaade.jaamebaade_client.R
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.menuLabel
 import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 import ir.jaamebaade.jaamebaade_client.viewmodel.CommentViewModel
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,11 +91,11 @@ fun NotesBottomSheet(
                 }
                 Text(
                     text = stringResource(R.string.NOTES),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
 
             LazyColumn(
                 state = listState,
@@ -112,7 +113,7 @@ fun NotesBottomSheet(
                         )
                         if (index != comments.lastIndex) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                                 modifier = Modifier.padding(horizontal = Dimens.space34)
                             )
                         }
@@ -122,6 +123,7 @@ fun NotesBottomSheet(
 
             TextField(
                 value = commentText,
+                textStyle = MaterialTheme.typography.menuLabel,
                 onValueChange = { commentText = it },
                 shape = RoundedCornerShape(15.dp),
                 colors = TextFieldDefaults.colors(
@@ -138,7 +140,7 @@ fun NotesBottomSheet(
                 placeholder = {
                     Text(
                         stringResource(R.string.NOTE_PLACE_HOLDER),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.menuLabel,
                     )
                 },
                 maxLines = 4,

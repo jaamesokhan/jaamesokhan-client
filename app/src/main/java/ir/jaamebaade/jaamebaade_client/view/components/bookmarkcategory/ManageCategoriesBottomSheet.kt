@@ -1,34 +1,23 @@
 package ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.model.LabelWithCount
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
 import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @Composable
 fun ManageCategoriesBottomSheet(
@@ -39,75 +28,61 @@ fun ManageCategoriesBottomSheet(
     onCreateNew: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    CustomBottomSheet(onDismissRequest = onDismiss) {
-        Column {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = Dimens.space24, vertical = Dimens.space8),
-            )
-            Column(
-                modifier = Modifier
-                    .heightIn(max = 460.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                labels.forEach { labelWithCount ->
+    var pendingDelete by remember { mutableStateOf<LabelWithCount?>(null) }
+    val colors = MaterialTheme.colorScheme
+    CustomBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall)
+            LazyColumn(Modifier.weight(1f, fill = false).padding(vertical = 8.dp)) {
+                items(labels, key = { it.label.id }) { entry ->
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Dimens.space24, vertical = Dimens.space8),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        IconButton(onClick = { onDelete(labelWithCount) }) {
-                            Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.delete),
-                                contentDescription = stringResource(R.string.DELETE),
-                                tint = MaterialTheme.colorScheme.error,
-                            )
+                        ColorDot(color = entry.label.color, size = 10.dp)
+                        Text(
+                            text = entry.label.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).clickable { onEdit(entry) }.padding(12.dp),
+                        )
+                        Text(
+                            entry.itemCount.toPersianNumber(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                        IconButton(onClick = { onEdit(entry) }) {
+                            Icon(Icons.Outlined.Edit, stringResource(R.string.EDIT_CATEGORY))
                         }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { onEdit(labelWithCount) },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ColorDot(color = labelWithCount.label.color, size = 12.dp)
-                            Text(
-                                text = labelWithCount.label.name,
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = labelWithCount.itemCount.toPersianNumber(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
+                        IconButton(onClick = { pendingDelete = entry }) {
+                            Icon(Icons.Outlined.Delete, stringResource(R.string.DELETE))
                         }
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.space24, vertical = Dimens.space16),
+            FilledTonalButton(
+                onClick = onCreateNew,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
             ) {
-                Button(
-                    onClick = onCreateNew,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = stringResource(R.string.NEW_CATEGORY))
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = null,
-                        modifier = Modifier.padding(start = Dimens.space8),
-                    )
-                }
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.NEW_CATEGORY))
             }
+        }
+        pendingDelete?.let { entry ->
+            AlertDialog(
+                onDismissRequest = { pendingDelete = null },
+                text = { Text(stringResource(R.string.DELETE_CATEGORY_PROMPT, entry.label.name)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingDelete = null
+                        onDelete(entry)
+                    }) { Text(stringResource(R.string.DELETE), color = colors.error) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.CANCEL)) }
+                },
+            )
         }
     }
 }

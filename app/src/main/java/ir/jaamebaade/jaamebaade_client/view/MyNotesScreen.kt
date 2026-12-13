@@ -43,18 +43,18 @@ import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
 import ir.jaamebaade.jaamebaade_client.model.Category
 import ir.jaamebaade.jaamebaade_client.model.CommentPoemCategoriesPoet
 import ir.jaamebaade.jaamebaade_client.model.Poem
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.ui.theme.SheetTopShape
 import ir.jaamebaade.jaamebaade_client.ui.theme.secondaryS50
 import ir.jaamebaade.jaamebaade_client.utility.convertToJalali
 import ir.jaamebaade.jaamebaade_client.utility.toLocalFormatWithHour
 import ir.jaamebaade.jaamebaade_client.view.components.CollectionCardItem
-import ir.jaamebaade.jaamebaade_client.view.components.collectionCardBodyStyle
 import ir.jaamebaade.jaamebaade_client.view.components.bookmark.BottomSheetListItem
+import ir.jaamebaade.jaamebaade_client.view.components.collectionCardBodyStyle
 import ir.jaamebaade.jaamebaade_client.view.components.toast.ToastType
 import ir.jaamebaade.jaamebaade_client.viewmodel.MyNoteViewModel
 import ir.jaamebaade.jaamebaade_client.viewmodel.ToastManager
 import java.util.Date
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,7 +93,7 @@ fun MyNotesScreen(
             Spacer(modifier = Modifier.width(Dimens.space8))
             Text(
                 text = stringResource(R.string.NO_NOTE),
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
         }
@@ -139,7 +139,7 @@ fun MyNotesScreen(
                         showBottomSheet = false
                     }
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                         modifier = Modifier.padding(start = Dimens.space20, end = Dimens.space4)
                     )
                     BottomSheetListItem(

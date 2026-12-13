@@ -25,13 +25,14 @@ import ir.jaamebaade.jaamebaade_client.utility.DownloadStatus
 import ir.jaamebaade.jaamebaade_client.utility.importCategoryData
 import ir.jaamebaade.jaamebaade_client.utility.importPoemData
 import ir.jaamebaade.jaamebaade_client.utility.importVerseData
+import java.io.File
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import javax.inject.Inject
 
 @HiltViewModel
 class PoetViewModel @Inject constructor(
@@ -55,6 +56,7 @@ class PoetViewModel @Inject constructor(
     private val pageSize = 20
 
     var searchQuery by mutableStateOf("")
+        private set
 
     private var searchJob: Job? = null
 
@@ -73,16 +75,18 @@ class PoetViewModel @Inject constructor(
 
     }
 
-    private fun fetchPoets() {
-        viewModelScope.launch {
+    private fun fetchPoets(debounce: Boolean = false) {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             try {
                 poetFetchStatus = Status.LOADING
-                val response = jaameSokhanApiClient.getPoets(currentPage, pageSize, searchQuery)
-                if (response != null) {
-                    poets = poets + response
-                    currentPage++
-                    poetFetchStatus = Status.SUCCESS
-                }
+                if (debounce) delay(500)
+                val response = checkNotNull(jaameSokhanApiClient.getPoets(currentPage, pageSize, searchQuery))
+                poets = (poets + response).distinctBy { it.id }
+                currentPage++
+                poetFetchStatus = Status.SUCCESS
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 poetFetchStatus = Status.FAILED
@@ -105,15 +109,13 @@ class PoetViewModel @Inject constructor(
     fun updateSearchQuery(query: String) {
         searchQuery = query
         currentPage = 0
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
-            delay(500) // debounce time
-            poets = emptyList()
-            fetchPoets()
-        }
+        poets = emptyList()
+        fetchPoets(debounce = query.isNotEmpty())
     }
 
-    suspend fun importPoetData(id: String, targetDir: File) {
+    suspend fun importPoetData(poet: Poet, targetDir: File) {
+        val id = poet.id.toString()
+        if (downloadStatus[id] == DownloadStatus.Downloading) return
         if (downloadStatus[id] == DownloadStatus.Downloaded) {
             Toast.makeText(
                 context,
@@ -121,9 +123,9 @@ class PoetViewModel @Inject constructor(
             ).show()
             return
         }
+        downloadStatus[id] = DownloadStatus.Downloading
         withContext(Dispatchers.IO) {
             downloadAndExtractPoet(id, targetDir, {
-                val poet = poets.find { it.id.toString() == id }!!
                 try {
                     insertDownloadedPoet(poet.also {
                         it.downloadStatus = DownloadStatus.Downloading
@@ -140,7 +142,7 @@ class PoetViewModel @Inject constructor(
                     downloadStatus[id] = DownloadStatus.Downloaded
                 } catch (e: Exception) {
                     e.printStackTrace()
-                    deletePoet(poets.find { it.id.toString() == id }!!)
+                    deletePoet(poet)
                     downloadStatus[id] = DownloadStatus.Failed
                 }
                 poetDataManager.saveDownloadStatus(id, downloadStatus[id]!!)
@@ -164,13 +166,10 @@ class PoetViewModel @Inject constructor(
         onSuccess: () -> Unit,
         onFailure: () -> Unit
     ) {
-        // Set status to downloading
-        downloadStatus[id] = DownloadStatus.Downloading
-
         try {
             val response = jaameSokhanApiClient.downloadPoet(id)
             if (response.isSuccessful) {
-                response.body()?.let { body ->
+                checkNotNull(response.body()).let { body ->
                     val zipFile = File(targetDirectory, "poet_$id.zip")
                     poetDataManager.saveFile(body, zipFile)
                     val extractDir = File(targetDirectory, "poet_$id")

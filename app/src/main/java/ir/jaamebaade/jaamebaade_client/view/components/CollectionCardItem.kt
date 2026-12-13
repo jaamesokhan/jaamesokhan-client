@@ -32,7 +32,7 @@ import ir.jaamebaade.jaamebaade_client.view.components.base.SquareImage
 /** Text style for the verse or note shown in a [CollectionCardItem]. */
 @Composable
 fun collectionCardBodyStyle(): TextStyle =
-    MaterialTheme.typography.headlineMedium.copy(fontSize = 17.sp, lineHeight = 32.sp)
+    MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp, lineHeight = 28.sp)
 
 /**
  * Card used by the saved, highlights and notes lists: a compact one-line header
@@ -80,7 +80,7 @@ fun CollectionCardItem(
                 MiddleEllipsisText(
                     modifier = Modifier.weight(1f),
                     text = pathText,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 20.sp),
                     color = MaterialTheme.colorScheme.outlineVariant,
                     maxLines = 2,
                 )

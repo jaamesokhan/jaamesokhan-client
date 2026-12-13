@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -40,15 +41,17 @@ fun SelectionBottomSheet(
     CustomBottomSheet(
         onDismissRequest = onDismiss,
     ) {
-        viewModel.getWordMeaning(
-            word = selectedText,
-            successCallBack = {
-                changeMeaningFetchStatus(Status.SUCCESS)
-            },
-            failureCallBack = {
-                changeMeaningFetchStatus(Status.FAILED)
-            })
-        Column(modifier = Modifier.padding(horizontal = Dimens.space16, vertical = Dimens.space24)) {
+        LaunchedEffect(selectedText) {
+            viewModel.getWordMeaning(
+                word = selectedText,
+                successCallBack = {
+                    changeMeaningFetchStatus(Status.SUCCESS)
+                },
+                failureCallBack = {
+                    changeMeaningFetchStatus(Status.FAILED)
+                })
+        }
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Dimens.space16, vertical = Dimens.space24)) {
             Row(
                 modifier = Modifier.padding(bottom = Dimens.space8),
                 verticalAlignment = Alignment.CenterVertically,
@@ -63,7 +66,7 @@ fun SelectionBottomSheet(
                 Text(
                     text = selectedText,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
             }
             when (currentMeaningFetchStatus) {
@@ -80,13 +83,9 @@ fun SelectionBottomSheet(
                 Status.SUCCESS -> {
                     Text(
                         text = meaning,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier
-                            .padding(
-                                bottom = Dimens.space34
-                            )
-                            .verticalScroll(rememberScrollState()),
+                        modifier = Modifier.padding(bottom = Dimens.space34),
                     )
                 }
 

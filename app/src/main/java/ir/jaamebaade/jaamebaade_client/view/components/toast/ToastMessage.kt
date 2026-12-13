@@ -9,7 +9,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -92,18 +93,18 @@ fun ToastMessage(
                     .background(color = backgroundColor, shape = RoundedCornerShape(15.dp))
                     .padding(horizontal = Dimens.space12, vertical = Dimens.space8)
                     .fillMaxWidth()
-                    .height(72.dp),
+                    .heightIn(min = 32.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = icon,
-                    contentDescription = type.name,
+                    contentDescription = null,
                     tint = color,
-                    modifier = Modifier.padding(end = Dimens.space8)
+                    modifier = Modifier.padding(end = Dimens.space8).size(20.dp)
                 )
                 Text(
                     text = stringResource(toastMessageId),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = color
                 )
             }

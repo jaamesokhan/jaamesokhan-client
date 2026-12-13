@@ -30,20 +30,20 @@ import ir.jaamebaade.jaamebaade_client.repository.CategoryRepository
 import ir.jaamebaade.jaamebaade_client.repository.HighlightRepository
 import ir.jaamebaade.jaamebaade_client.repository.HistoryRepository
 import ir.jaamebaade.jaamebaade_client.repository.PoemRepository
-import ir.jaamebaade.jaamebaade_client.repository.VerseRepository
 import ir.jaamebaade.jaamebaade_client.utility.SharedPrefManager
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 @HiltViewModel(assistedFactory = PoemViewModel.VerseViewModelFactory::class)
 class PoemViewModel @AssistedInject constructor(
     @Assisted("poemId") val poemId: Int,
     @Assisted("poetId") val poetId: Int,
-    private val versesRepository: VerseRepository,
     private val highlightRepository: HighlightRepository,
     private val poemRepository: PoemRepository,
     private val bookmarkRepository: BookmarkRepository,
@@ -133,43 +133,39 @@ class PoemViewModel @AssistedInject constructor(
         }
     }
 
-    private fun fetchPoemVerses() {
-        viewModelScope.launch {
+    private val highlightLock = Mutex()
+
+    private fun editHighlights(action: suspend () -> Unit) {
+        viewModelScope.launch { highlightLock.withLock { action() } }
+    }
+
+    fun fetchPoemVerses() {
+        editHighlights {
             withContext(Dispatchers.IO) {
-                val verses = versesRepository.getPoemVersesWithHighlights(poemId)
+                val verses = highlightRepository.loadPoem(poemId)
                 _verses.value = verses
             }
         }
     }
 
-    /**
-     * Inserts one [Highlight] row per verse in [selection] (full range for verses in the
-     * middle of a multi-verse selection, partial range for the first/last verse touched).
-     * MyHighlightScreen already merges any run of highlights on consecutive verse ids in the
-     * same poem into one logical highlight, so no further grouping is needed here. Hands the
-     * inserted rows (with their real DB ids) back via [onCommitted], so the caller can offer
-     * further adjustment (color change, categorization, removal) on this specific highlight.
-     */
     fun highlight(selection: Map<Long, CharSpan>, color: Int, onCommitted: (List<Highlight>) -> Unit) {
-        if (selection.isEmpty()) return
-        viewModelScope.launch {
-            val inserted = addHighlightsToRepository(selection, color)
-            _verses.value = _verses.value.map { verseWithHighlights ->
-                val newHighlight = inserted[verseWithHighlights.verse.id]
-                if (newHighlight != null) {
-                    verseWithHighlights.copy(highlights = verseWithHighlights.highlights + newHighlight)
-                } else {
-                    verseWithHighlights
-                }
-            }
-            onCommitted(inserted.values.toList())
+        val group = UUID.randomUUID().toString()
+        val rows = selection.filterValues { it.start < it.end }.map { (verseId, span) ->
+            Highlight(verseId = verseId, startIndex = span.start, endIndex = span.end,
+                color = color, groupId = group)
+        }
+        if (rows.isEmpty()) return
+        editHighlights {
+            val updated = withContext(Dispatchers.IO) { highlightRepository.saveSelection(poemId, rows) }
+            _verses.value = updated
+            onCommitted(updated.flatMap { it.highlights }.filter { it.groupId == group })
         }
     }
 
     /** Updates [highlights] (all rows belonging to one logical multi-verse highlight) to [color]. */
     fun updateHighlightColor(highlights: List<Highlight>, color: Int, onDone: (List<Highlight>) -> Unit) {
         if (highlights.isEmpty()) return
-        viewModelScope.launch {
+        editHighlights {
             val recolored = highlights.map { it.copy(color = color) }
             withContext(Dispatchers.IO) {
                 highlightRepository.updateHighlights(recolored)
@@ -187,7 +183,7 @@ class PoemViewModel @AssistedInject constructor(
     /** Deletes all rows belonging to one logical multi-verse highlight. */
     fun removeHighlights(highlights: List<Highlight>, onDone: () -> Unit) {
         if (highlights.isEmpty()) return
-        viewModelScope.launch {
+        editHighlights {
             withContext(Dispatchers.IO) {
                 highlightRepository.deleteHighlights(highlights)
             }
@@ -198,24 +194,6 @@ class PoemViewModel @AssistedInject constructor(
                 )
             }
             onDone()
-        }
-    }
-
-    private suspend fun addHighlightsToRepository(
-        selection: Map<Long, CharSpan>,
-        color: Int,
-    ): Map<Long, Highlight> = withContext(Dispatchers.IO) {
-        val groupId = UUID.randomUUID().toString()
-        selection.mapValues { (verseId, span) ->
-            val highlight = Highlight(
-                verseId = verseId,
-                startIndex = span.start,
-                endIndex = span.end,
-                color = color,
-                groupId = groupId,
-            )
-            val id = highlightRepository.insertHighlight(highlight)
-            highlight.copy(id = id.toInt())
         }
     }
 

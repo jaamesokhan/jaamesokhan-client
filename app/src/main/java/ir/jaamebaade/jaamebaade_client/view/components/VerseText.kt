@@ -58,8 +58,8 @@ fun VerseText(
         style = style,
         modifier = Modifier
             .fillMaxWidth()
-            .onGloballyPositioned { coordinates = it }
-            .padding(4.dp),
+            .padding(4.dp)
+            .onGloballyPositioned { coordinates = it },
         onTextLayout = { layoutResult = it },
     )
 }

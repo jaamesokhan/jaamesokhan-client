@@ -66,39 +66,38 @@ interface PoemDao {
 
     fun getCategoryByPoemId(poemId: Int): Int
 
-    // NOTE: candidate set is picked by COUNT + OFFSET (below) instead of ORDER BY RANDOM(),
-    // which would force SQLite to materialize and sort every matching poem on each call.
+    // Shuffle the open collection independently of home-page filters and download metadata.
     @Query(
         """
-        WITH RECURSIVE category_tree AS (
-        SELECT id from categories WHERE id = :categoryId
-        UNION ALL
-        SELECT c.id FROM categories c JOIN category_tree ct ON c.parent_id = ct.id
+        WITH RECURSIVE subtree(id) AS (
+            SELECT id FROM categories WHERE id = :categoryId AND poet_id = :poetId
+            UNION
+            SELECT c.id FROM categories c JOIN subtree s ON c.parent_id = s.id
+            WHERE c.poet_id = :poetId
         )
+        SELECT p.id FROM poems p
+        WHERE p.category_id IN (SELECT id FROM subtree)
+        AND EXISTS (SELECT 1 FROM verses v WHERE v.poem_id = p.id AND v.verse_order = 1)
+        ORDER BY RANDOM() LIMIT 1
+        """
+    )
+    suspend fun shufflePoemId(poetId: Int, categoryId: Int): Int?
+
+    // Global shuffle uses count + offset to avoid sorting the entire library.
+    @Query(
+        """
         SELECT COUNT(*)
         FROM poems pm
         JOIN categories c ON c.id = pm.category_id
         JOIN poets pt ON pt.id = c.poet_id
-        WHERE
-            (
-                (:categoryId IS NULL
-                AND
-                (c.random_selected = 1 OR c.random_selected IS NULL))
-            OR
-                (c.id IN category_tree)
-            )
+        WHERE (c.random_selected = 1 OR c.random_selected IS NULL)
         AND (pt.download_status IS NULL OR pt.download_status = 'Downloaded')
     """
     )
-    fun getRandomPoemCandidateCount(categoryId: Int?): Int
+    fun getRandomPoemCandidateCount(): Int
 
     @Query(
         """
-        WITH RECURSIVE category_tree AS (
-        SELECT id from categories WHERE id = :categoryId
-        UNION ALL
-        SELECT c.id FROM categories c JOIN category_tree ct ON c.parent_id = ct.id
-        )
         SELECT
         pm.id AS poem_id,
         pm.title AS poem_title,
@@ -111,20 +110,13 @@ interface PoemDao {
         FROM poems pm
         JOIN categories c ON c.id = pm.category_id
         JOIN poets pt ON pt.id = c.poet_id
-        WHERE
-            (
-                (:categoryId IS NULL
-                AND
-                (c.random_selected = 1 OR c.random_selected IS NULL))
-            OR
-                (c.id IN category_tree)
-            )
+        WHERE (c.random_selected = 1 OR c.random_selected IS NULL)
         AND (pt.download_status IS NULL OR pt.download_status = 'Downloaded')
         ORDER BY pm.id
         LIMIT 1 OFFSET :offset
     """
     )
-    fun getPoemAtRandomOffset(categoryId: Int?, offset: Int): PoemWithPoet?
+    fun getPoemAtRandomOffset(offset: Int): PoemWithPoet?
 
     @Query(
         """

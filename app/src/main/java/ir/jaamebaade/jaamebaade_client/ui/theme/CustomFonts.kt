@@ -17,19 +17,19 @@ object CustomFonts {
             label = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -37,19 +37,19 @@ object CustomFonts {
             body = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 22.sp,
-                    lineHeight = 10.sp,
+                    lineHeight = 33.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 26.sp,
-                    lineHeight = 10.sp,
+                    lineHeight = 39.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 30.sp,
-                    lineHeight = 10.sp,
+                    lineHeight = 45.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -57,19 +57,19 @@ object CustomFonts {
             title = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -77,19 +77,19 @@ object CustomFonts {
             display = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -97,19 +97,19 @@ object CustomFonts {
             headline = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -131,19 +131,19 @@ object CustomFonts {
             label = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -151,19 +151,19 @@ object CustomFonts {
             body = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.25.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.25.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -171,19 +171,19 @@ object CustomFonts {
             title = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -191,19 +191,19 @@ object CustomFonts {
             display = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 20.sp,
-                    lineHeight = 22.sp,
+                    lineHeight = 30.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -211,19 +211,19 @@ object CustomFonts {
             headline = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -246,22 +246,22 @@ object CustomFonts {
         specs = CustomFontSpecs(
             label = CustomFontAttributes(
                 small = CustomFontMeasures(
-                    fontSize = 14.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                 ),
                 medium = CustomFontMeasures(
-                    fontSize = 16.sp,
-                    lineHeight = 14.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Medium,
                 ),
                 large = CustomFontMeasures(
-                    fontSize = 18.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
                     letterSpacing = 0.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                 ),
             ),
             body = CustomFontAttributes(
@@ -279,7 +279,7 @@ object CustomFonts {
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.0.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -287,19 +287,19 @@ object CustomFonts {
             title = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -307,19 +307,19 @@ object CustomFonts {
             display = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 20.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 30.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 24.sp,
-                    lineHeight = 22.sp,
+                    lineHeight = 36.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -355,19 +355,19 @@ object CustomFonts {
             label = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    lineHeight = 15.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -375,19 +375,19 @@ object CustomFonts {
             body = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    lineHeight = 18.sp,
                     letterSpacing = 0.25.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.25.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.5.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -395,19 +395,19 @@ object CustomFonts {
             title = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -415,19 +415,19 @@ object CustomFonts {
             display = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 20.sp,
-                    lineHeight = 22.sp,
+                    lineHeight = 30.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
@@ -435,19 +435,19 @@ object CustomFonts {
             headline = CustomFontAttributes(
                 small = CustomFontMeasures(
                     fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 21.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 medium = CustomFontMeasures(
                     fontSize = 16.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 24.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),
                 large = CustomFontMeasures(
                     fontSize = 18.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 27.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Normal,
                 ),

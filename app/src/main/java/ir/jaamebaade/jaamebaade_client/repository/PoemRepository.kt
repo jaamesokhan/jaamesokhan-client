@@ -28,11 +28,14 @@ class PoemRepository @Inject constructor(appDatabase: AppDatabase) {
 
     fun getCategoryIdByPoemId(poemId: Int): Int = poemDao.getCategoryByPoemId(poemId)
 
-    fun getRandomPoem(categoryId: Int? = null): PoemWithPoet? {
-        val count = poemDao.getRandomPoemCandidateCount(categoryId)
+    suspend fun shufflePoemId(poetId: Int, categoryId: Int): Int? =
+        poemDao.shufflePoemId(poetId, categoryId)
+
+    fun getRandomPoem(): PoemWithPoet? {
+        val count = poemDao.getRandomPoemCandidateCount()
         if (count <= 0) return null
         val offset = (0 until count).random()
-        return poemDao.getPoemAtRandomOffset(categoryId, offset)
+        return poemDao.getPoemAtRandomOffset(offset)
     }
 
     fun getPoemWithPoet(poemId: Int): PoemWithPoet = poemDao.getPoemWithPoet(poemId)

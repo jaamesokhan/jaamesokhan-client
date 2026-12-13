@@ -4,15 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LocalOffer
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,10 +33,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import ir.jaamebaade.jaamebaade_client.R
 import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
-import ir.jaamebaade.jaamebaade_client.model.BookmarkCategoryItem
 import ir.jaamebaade.jaamebaade_client.model.MergedHighlight
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
+import ir.jaamebaade.jaamebaade_client.ui.theme.HighlightColors
+import ir.jaamebaade.jaamebaade_client.ui.theme.LocalDarkTheme
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
-import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.AddCategoryChip
 import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.CategoryFilterChip
 import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.CategoryPickerBottomSheet
 import ir.jaamebaade.jaamebaade_client.view.components.bookmarkcategory.ItemActionsBottomSheet
@@ -46,7 +49,6 @@ import ir.jaamebaade.jaamebaade_client.viewmodel.BookmarkCategoriesViewModel
 import ir.jaamebaade.jaamebaade_client.viewmodel.BookmarkCategorySheetType
 import ir.jaamebaade.jaamebaade_client.viewmodel.BookmarkCategoryTab
 import ir.jaamebaade.jaamebaade_client.viewmodel.ToastManager
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @Composable
 fun BookmarkCategoriesScreen(
@@ -79,33 +81,31 @@ fun BookmarkCategoriesScreen(
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = Dimens.space14),
+                    .padding(vertical = Dimens.space8),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
             ) {
                 item {
                     CategoryFilterChip(
                         name = stringResource(R.string.ALL_CATEGORIES_CHIP),
-                        count = viewModel.items.size.toPersianNumber(),
                         color = null,
                         selected = viewModel.activeFilterLabelId == null,
                         onClick = { viewModel.selectFilter(null) },
                     )
                 }
-                items(viewModel.labels) { labelWithCount ->
+                items(viewModel.labels, key = { it.label.id }) { labelWithCount ->
                     CategoryFilterChip(
-                        name = labelWithCount.label.name,
-                        count = labelWithCount.itemCount.toPersianNumber(),
+                        name = "${labelWithCount.label.name} (${labelWithCount.itemCount.toPersianNumber()})",
                         color = labelWithCount.label.color,
                         selected = viewModel.activeFilterLabelId == labelWithCount.label.id,
                         onClick = { viewModel.selectFilter(labelWithCount.label.id) },
                     )
                 }
                 item {
-                    AddCategoryChip(
-                        text = stringResource(R.string.CATEGORIES),
-                        onClick = { viewModel.openManage() },
-                    )
+                    FilledTonalIconButton(onClick = viewModel::openManage) {
+                        Icon(Icons.Outlined.LocalOffer, stringResource(R.string.CATEGORIES))
+                    }
                 }
             }
         }
@@ -130,7 +130,7 @@ fun BookmarkCategoriesScreen(
                             text = stringResource(
                                 if (tab == BookmarkCategoryTab.SAVE) R.string.NO_BOOKMARK else R.string.NO_HIGHLIGHTS_FOUND
                             ),
-                            style = MaterialTheme.typography.headlineLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                     } else {
@@ -138,12 +138,12 @@ fun BookmarkCategoriesScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.EMPTY_CATEGORY_TITLE),
-                                style = MaterialTheme.typography.headlineLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
                             Text(
                                 text = stringResource(R.string.EMPTY_CATEGORY_SUBTITLE),
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
                         }
@@ -154,7 +154,7 @@ fun BookmarkCategoriesScreen(
             items(items = visibleItems, key = { item -> item.id }) { item ->
                 val isHighlight = tab == BookmarkCategoryTab.HIGHLIGHT && item.highlightSource != null
                 val bodyText = if (isHighlight) {
-                    createMergedHighlightItemHeader(item.highlightSource!!)
+                    createMergedHighlightItemHeader(item.highlightSource)
                 } else {
                     AnnotatedString(item.previewText)
                 }
@@ -175,7 +175,7 @@ fun BookmarkCategoriesScreen(
                         }
                     },
                     onMoreClick = { viewModel.openItemActions(item.id) },
-                    onAddToCategoryClick = { viewModel.openItemActions(item.id) },
+                    onAddToCategoryClick = { viewModel.openPickerFor(item.id) },
                 )
             }
         }
@@ -201,7 +201,7 @@ fun BookmarkCategoriesScreen(
 
         BookmarkCategorySheetType.PICKER -> {
             CategoryPickerBottomSheet(
-                labels = viewModel.labels,
+                labels = viewModel.labels.map { it.label },
                 selected = viewModel.stagedPickerSelection,
                 onToggle = viewModel::togglePickerSelection,
                 onCreateNew = { viewModel.openNewCategory(null) },
@@ -249,7 +249,9 @@ fun BookmarkCategoriesScreen(
     }
 }
 
+@Composable
 private fun createMergedHighlightItemHeader(mergedHighlight: MergedHighlight): AnnotatedString {
+    val dark = LocalDarkTheme.current
     var res = AnnotatedString("")
     mergedHighlight.highlights.zip(mergedHighlight.verses)
         .forEach { (highlight, verse) ->
@@ -260,7 +262,7 @@ private fun createMergedHighlightItemHeader(mergedHighlight: MergedHighlight): A
                     append(verse.text.plus("\n"))
                 }
                 addStyle(
-                    style = SpanStyle(background = Color(highlight.color)),
+                    style = SpanStyle(background = HighlightColors.display(Color(highlight.color), dark)),
                     start = highlight.startIndex,
                     end = highlight.endIndex
                 )

@@ -35,7 +35,7 @@ fun ItemActionsBottomSheet(
                 onClick = onAddToCategory,
             )
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                 modifier = Modifier.padding(start = Dimens.space20, end = Dimens.space4)
             )
             BottomSheetListItem(
@@ -44,7 +44,7 @@ fun ItemActionsBottomSheet(
                 onClick = onGoToPoem,
             )
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                 modifier = Modifier.padding(start = Dimens.space20, end = Dimens.space4)
             )
             BottomSheetListItem(
@@ -53,7 +53,7 @@ fun ItemActionsBottomSheet(
                 onClick = onShare,
             )
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                 modifier = Modifier.padding(start = Dimens.space20, end = Dimens.space4)
             )
             BottomSheetListItem(

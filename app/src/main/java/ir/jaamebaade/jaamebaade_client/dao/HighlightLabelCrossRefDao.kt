@@ -17,6 +17,14 @@ interface HighlightLabelCrossRefDao {
     @Query("DELETE FROM highlight_label_cross_refs WHERE highlight_id = :highlightId AND label_id = :labelId")
     fun unassign(highlightId: Int, labelId: Int)
 
+    @Query("""
+        SELECT r.* FROM highlight_label_cross_refs r
+        JOIN highlights h ON h.id = r.highlight_id
+        JOIN verses v ON v.id = h.verse_id
+        WHERE :poemId IS NULL OR v.poem_id = :poemId
+    """)
+    fun linksForPoem(poemId: Int?): List<HighlightLabelCrossRef>
+
     @Transaction
     @Query("SELECT * FROM highlights")
     fun getHighlightsWithLabels(): List<HighlightWithLabels>

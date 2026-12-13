@@ -30,13 +30,13 @@ import ir.jaamebaade.jaamebaade_client.constants.AppRoutes
 import ir.jaamebaade.jaamebaade_client.model.Status
 import ir.jaamebaade.jaamebaade_client.model.VersePoemCategoriesPoet
 import ir.jaamebaade.jaamebaade_client.model.toPathHeaderText
-import ir.jaamebaade.jaamebaade_client.view.components.LoadingIndicator
+import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 import ir.jaamebaade.jaamebaade_client.view.components.CollectionCardItem
-import ir.jaamebaade.jaamebaade_client.view.components.collectionCardBodyStyle
+import ir.jaamebaade.jaamebaade_client.view.components.LoadingIndicator
 import ir.jaamebaade.jaamebaade_client.view.components.SearchBar
 import ir.jaamebaade.jaamebaade_client.view.components.base.NotFoundBox
+import ir.jaamebaade.jaamebaade_client.view.components.collectionCardBodyStyle
 import ir.jaamebaade.jaamebaade_client.viewmodel.SearchViewModel
-import ir.jaamebaade.jaamebaade_client.ui.theme.Dimens
 
 @Composable
 fun SearchScreen(
@@ -66,6 +66,7 @@ fun SearchScreen(
             SearchBar(
                 modifier = Modifier.fillMaxWidth(),
                 poets = poets!!,
+                poetFilter = searchViewModel.poetFilter,
                 searchHistoryRecords = showingSearchHistory.value,
                 onSearchFilterChanged = {
                     searchViewModel.poetFilter = it
