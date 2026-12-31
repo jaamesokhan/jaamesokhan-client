@@ -34,7 +34,8 @@ fun String.normalizedForSearch(): String {
     // 2. Replace characters from charMap
     normalized = buildString {
         for (ch in normalized) {
-            append(charMap[ch] ?: ch)
+            val mapped = charMap[ch] ?: ch
+            if (mapped != '\u0000') append(mapped)
         }
     }
 
@@ -51,8 +52,8 @@ fun String.normalizedForSearch(): String {
         .replace("\u202C", "")
         .replace("\u202D", "")
         .replace("\u202E", "")
-        .replace(Regex("\\s+"), " ")
         .replace("‌", " ")
+        .replace(Regex("\\s+"), " ")
         .trim()
 
     return normalized
