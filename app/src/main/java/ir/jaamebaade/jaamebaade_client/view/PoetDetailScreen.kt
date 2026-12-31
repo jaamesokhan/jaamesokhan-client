@@ -117,7 +117,7 @@ fun PoetDetailScreen(
                 ListItem(
                     title = categoryWithCount.category.text,
                     subtitle = categoryWithCount.poemCount.toPersianNumber() + " " + stringResource(
-                        R.string.POEM
+                        R.string.COLLECTION_WORK_COUNT
                     ),
                     showDivider = index != categories.size - 1,
                     leadingIcon = {
