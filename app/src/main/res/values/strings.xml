@@ -214,4 +214,11 @@ https://myket.ir/app/ir.jaamebaade.jaamebaade_client
     <string name="SAVED_TO_CATEGORY_SUCCESS">ذخیره شد.</string>
     <string name="SAVE_MOMENT_TITLE">در کدام دسته ذخیره شود؟</string>
     <string name="NEW_CATEGORY_CHIP">دسته جدید</string>
+    <string name="BACKUP_SETTINGS">پشتیبان‌گیری و بازیابی</string>
+    <string name="BACKUP_EXPORT">ایجاد فایل پشتیبان</string>
+    <string name="BACKUP_RESTORE">بازیابی فایل پشتیبان</string>
+    <string name="BACKUP_CONFIRM">بازیابی، شاعران دانلودشده، اشعار ذخیره‌شده، نشانه‌ها، یادداشت‌ها و تاریخچه فعلی را جایگزین می‌کند. ابتدا از داده‌های فعلی پشتیبان بگیرید.</string>
+    <string name="BACKUP_SUCCESS">عملیات با موفقیت انجام شد.</string>
+    <string name="BACKUP_FAILED">عملیات ناموفق بود. نسخه فایل را بررسی کنید و منتظر پایان دانلودها بمانید.</string>
+    <string name="BACKUP_RESTART">برای نمایش داده‌های بازیابی‌شده، برنامه را دوباره باز کنید.</string>
 </resources>

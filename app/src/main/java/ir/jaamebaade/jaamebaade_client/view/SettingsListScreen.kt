@@ -36,6 +36,7 @@ import ir.jaamebaade.jaamebaade_client.ui.theme.CustomFonts
 import ir.jaamebaade.jaamebaade_client.view.components.base.CustomBottomSheet
 import ir.jaamebaade.jaamebaade_client.utility.toPersianNumber
 import ir.jaamebaade.jaamebaade_client.view.components.setting.CustomRadioButton
+import ir.jaamebaade.jaamebaade_client.view.components.setting.BackupSettings
 import ir.jaamebaade.jaamebaade_client.view.components.setting.FontSizeSlider
 import ir.jaamebaade.jaamebaade_client.view.components.setting.SettingListItem
 import ir.jaamebaade.jaamebaade_client.view.components.RandomPoemLayoutPicker
@@ -126,6 +127,17 @@ fun SettingsListScreen(
             )
 
             SettingListItem(
+                stringResource(R.string.BACKUP_SETTINGS),
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.book_ribbon),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                onClick = { showBottomSheet = true; selectedSettingItem = SettingItem.BACKUP }
+            )
+            SettingListItem(
                 stringResource(R.string.RANDOM_POEM_OPTIONS),
                 leadingIcon = {
                     Icon(
@@ -213,6 +225,8 @@ fun SettingsListScreen(
             }
             Column(modifier = sheetModifier) {
                 when (selectedSettingItem) {
+                    SettingItem.BACKUP -> BackupSettings()
+
                     SettingItem.FONT -> {
                         CustomFonts.getAllFonts().forEachIndexed { index, customFont ->
                             fun onFontClick() {
@@ -281,5 +295,5 @@ fun SettingsListScreen(
 
 
 enum class SettingItem {
-    FONT, FONT_SIZE, THEME, RANDOM_POEM, RANDOM_POEM_LAYOUT
+    FONT, FONT_SIZE, THEME, RANDOM_POEM, RANDOM_POEM_LAYOUT, BACKUP
 }
