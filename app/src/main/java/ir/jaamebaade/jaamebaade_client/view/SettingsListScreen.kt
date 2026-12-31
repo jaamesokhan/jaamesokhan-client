@@ -1,8 +1,9 @@
 package ir.jaamebaade.jaamebaade_client.view
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,7 +70,7 @@ fun SettingsListScreen(
     var showBottomSheet by remember(openRandomSettings, openRandomLayout) {
         mutableStateOf(openRandomSettings || openRandomLayout)
     }
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shadowElevation = 4.dp
@@ -89,19 +90,12 @@ fun SettingsListScreen(
                 )
                 Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_ONE_1))
                 Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_ONE_2))
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_TWO_1))
-                Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_TWO_2))
-                Spacer(modifier = Modifier.size(8.dp))
-
-                Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_THREE_1))
-                Text(style = myTextStyle, text = stringResource(R.string.SETTING_VERSE_THREE_2))
             }
         }
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(top = Dimens.space8)
                 .padding(horizontal = Dimens.space4)
 
