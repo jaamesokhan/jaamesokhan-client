@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.isSpecified
 import ir.jaamebaade.jaamebaade_client.model.CharSpan
 import ir.jaamebaade.jaamebaade_client.model.Highlight
 import ir.jaamebaade.jaamebaade_client.model.Verse
@@ -42,6 +44,10 @@ fun VerseItem(
     pendingSelectionSpan: CharSpan? = null,
     ) {
     val paddingFromStart = 14.dp
+    // Ganjoor position -1 marks prose paragraphs, not hemistichs.
+    val isProse = verse.position == -1
+    val proseFontSize = if (verseStyle.fontSize.isSpecified) verseStyle.fontSize
+        else MaterialTheme.typography.bodyMedium.fontSize
     val liveSelectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
     // While a drag is active, the controller tracks the live in-progress span. Once it ends,
     // that clears — but the toolbar/bottom sheet for the confirmed selection is still open, so
@@ -88,7 +94,7 @@ fun VerseItem(
             Checkbox(checked = isSelected, onCheckedChange = { onClick() })
         }
 
-        AnimatedVisibility(visible = showVerseNumber) {
+        AnimatedVisibility(visible = showVerseNumber && !isProse) {
             if (index % 2 == 0) {
                 Text(
                     text = (index / 2 + 1).toPersianNumber(),
@@ -105,14 +111,18 @@ fun VerseItem(
             index = index,
             annotatedString = annotatedString,
             style = MaterialTheme.typography.bodyMedium.copy(
-                textAlign = TextAlign.Center,
+                textAlign = if (isProse) TextAlign.Start else TextAlign.Center,
+                lineHeight = if (isProse) (proseFontSize.value * 1.65f).sp else MaterialTheme.typography.bodyMedium.lineHeight,
                 color = MaterialTheme.colorScheme.onBackground
             ),
             selectionController = selectionController,
         )
     }
-    if (verse.position % 2 == 1)
+    if (isProse) {
+        Spacer(modifier = Modifier.height(12.dp))
+    } else if (verse.position % 2 == 1) {
         Spacer(modifier = Modifier.height(20.dp))
+    }
 
 }
 
