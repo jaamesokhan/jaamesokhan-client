@@ -4,6 +4,8 @@ import android.util.Log
 import ir.jaamebaade.jaamebaade_client.RecitationsApiService
 import ir.jaamebaade.jaamebaade_client.api.request.WordRequest
 import ir.jaamebaade.jaamebaade_client.api.response.AudioData
+import ir.jaamebaade.jaamebaade_client.api.response.DictionaryResult
+import kotlinx.coroutines.CancellationException
 import ir.jaamebaade.jaamebaade_client.api.response.PoetImageResponse
 import ir.jaamebaade.jaamebaade_client.model.Poet
 import okhttp3.ResponseBody
@@ -54,15 +56,14 @@ class JaameSokhanApiClient @Inject constructor(
         return jaameSokhanApiService.downloadPoet(id).execute()
     }
 
-    suspend fun getMeaning(word: String, successCallBack: () -> Unit, failureCallBack: () -> Unit ): String? {
-        try {
-            val request = WordRequest(word = word.trim())
-            val res = jaameSokhanApiService.getMeaning(request).body()
-            successCallBack()
-            return res?.result?.meaning!!
+    suspend fun getMeaning(word: String): DictionaryResult? {
+        return try {
+            val response = jaameSokhanApiService.getMeaning(WordRequest(word = word.trim()))
+            if (response.isSuccessful) response.body()?.result else null
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            failureCallBack()
-            return null
+            null
         }
     }
 }

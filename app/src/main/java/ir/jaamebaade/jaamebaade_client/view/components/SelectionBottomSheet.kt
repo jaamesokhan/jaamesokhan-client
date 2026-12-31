@@ -15,6 +15,15 @@ import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import ir.jaamebaade.jaamebaade_client.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,18 +46,22 @@ fun SelectionBottomSheet(
     meaning: String,
     onDismiss: () -> Unit,
 ) {
-    CustomBottomSheet(
-        onDismissRequest = onDismiss,
-    ) {
+    var lookupWord by remember(selectedText) { mutableStateOf(selectedText) }
+    val suggestions by viewModel.suggestions
+    DisposableEffect(Unit) { onDispose { viewModel.cancelLookup() } }
+    LaunchedEffect(lookupWord) {
+        changeMeaningFetchStatus(Status.LOADING)
         viewModel.getWordMeaning(
-            word = selectedText,
+            word = lookupWord,
             successCallBack = {
                 changeMeaningFetchStatus(Status.SUCCESS)
             },
             failureCallBack = {
                 changeMeaningFetchStatus(Status.FAILED)
             })
-        Column(modifier = Modifier.padding(horizontal = Dimens.space16, vertical = Dimens.space24)) {
+    }
+    CustomBottomSheet(onDismissRequest = onDismiss) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Dimens.space16, vertical = Dimens.space24)) {
             Row(
                 modifier = Modifier.padding(bottom = Dimens.space8),
                 verticalAlignment = Alignment.CenterVertically,
@@ -61,7 +74,7 @@ fun SelectionBottomSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = selectedText,
+                    text = lookupWord,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.headlineLarge,
                 )
@@ -85,9 +98,14 @@ fun SelectionBottomSheet(
                         modifier = Modifier
                             .padding(
                                 bottom = Dimens.space34
-                            )
-                            .verticalScroll(rememberScrollState()),
+                            ),
                     )
+                    if (suggestions.isNotEmpty()) {
+                        Text(stringResource(R.string.DICTIONARY_SUGGESTIONS))
+                        suggestions.forEach { suggestion ->
+                            TextButton(onClick = { lookupWord = suggestion }) { Text(suggestion) }
+                        }
+                    }
                 }
 
                 else -> {
