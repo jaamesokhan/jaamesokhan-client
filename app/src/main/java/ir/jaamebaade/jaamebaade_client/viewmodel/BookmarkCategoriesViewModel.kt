@@ -26,6 +26,7 @@ import ir.jaamebaade.jaamebaade_client.repository.HighlightRepository
 import ir.jaamebaade.jaamebaade_client.repository.LabelRepository
 import ir.jaamebaade.jaamebaade_client.repository.PoemRepository
 import ir.jaamebaade.jaamebaade_client.repository.VerseRepository
+import ir.jaamebaade.jaamebaade_client.utility.SharedPrefManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,6 +54,7 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     private val categoryRepository: CategoryRepository,
     private val poemRepository: PoemRepository,
     private val verseRepository: VerseRepository,
+    private val sharedPrefManager: SharedPrefManager,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -128,7 +130,9 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     private fun loadBookmarkItems(): List<BookmarkCategoryItem> {
         val labelsByBookmarkId =
             labelRepository.getBookmarksWithLabels().associate { it.bookmark.id to it.labels }
-        return bookmarkRepository.getAllBookmarksWithPoemAndPoet().map { bpp ->
+        val order = sharedPrefManager.getBookmarkOrder().withIndex().associate { it.value to it.index }
+        return bookmarkRepository.getAllBookmarksWithPoemAndPoet()
+            .sortedBy { order[it.bookmark.id] ?: Int.MAX_VALUE }.map { bpp ->
             val categories = categoryRepository.getAllParentsOfCategoryId(bpp.poem.categoryId)
             val firstVerse = poemRepository.getPoemFirstVerse(bpp.poem.id)
             val source = BookmarkPoemCategoriesPoetFirstVerse(
@@ -198,6 +202,26 @@ class BookmarkCategoriesViewModel @AssistedInject constructor(
     fun openItemActions(itemId: Int) {
         activeItemId = itemId
         sheet = BookmarkCategorySheetType.ITEM_ACTIONS
+    }
+
+    // Reorder globally, not just the current category subset. New bookmarks append naturally.
+    val canMoveUp: Boolean
+        get() = tab == BookmarkCategoryTab.SAVE && activeFilterLabelId == null &&
+            items.indexOfFirst { it.id == activeItemId } > 0
+    val canMoveDown: Boolean
+        get() = tab == BookmarkCategoryTab.SAVE && activeFilterLabelId == null &&
+            items.indexOfFirst { it.id == activeItemId } in 0 until items.lastIndex
+
+    fun moveActiveBookmark(delta: Int) {
+        if (tab != BookmarkCategoryTab.SAVE || activeFilterLabelId != null) return
+        val from = items.indexOfFirst { it.id == activeItemId }
+        val to = from + delta
+        if (from !in items.indices || to !in items.indices) return
+        val ordered = items.toMutableList()
+        ordered.add(to, ordered.removeAt(from))
+        sharedPrefManager.saveBookmarkOrder(ordered.map { it.id })
+        items = ordered
+        closeSheet()
     }
 
     fun openPicker() {
