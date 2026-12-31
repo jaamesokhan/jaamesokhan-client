@@ -31,6 +31,14 @@ class SharedPrefManager(
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("JaameBaadePrefs", Context.MODE_PRIVATE)
 
+    fun getBookmarkOrder(): List<Int> =
+        sharedPreferences.getString("BookmarkOrder", "").orEmpty()
+            .split(',').mapNotNull { it.toIntOrNull() }
+
+    fun saveBookmarkOrder(ids: List<Int>) {
+        sharedPreferences.edit { putString("BookmarkOrder", ids.joinToString(",")) }
+    }
+
     fun setShowHintForHighlight(show: Boolean) {
         sharedPreferences.edit {
             putBoolean(SHOW_HINT_FOR_HIGHLIGHT_KEY, show)

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -26,9 +28,25 @@ fun ItemActionsBottomSheet(
     onGoToPoem: () -> Unit,
     onShare: () -> Unit,
     onRemove: () -> Unit,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
 ) {
     CustomBottomSheet(onDismissRequest = onDismiss) {
         Column {
+            onMoveUp?.let {
+                BottomSheetListItem(
+                    icon = Icons.Filled.KeyboardArrowUp,
+                    text = stringResource(R.string.MOVE_BOOKMARK_UP),
+                    onClick = it,
+                )
+            }
+            onMoveDown?.let {
+                BottomSheetListItem(
+                    icon = Icons.Filled.KeyboardArrowDown,
+                    text = stringResource(R.string.MOVE_BOOKMARK_DOWN),
+                    onClick = it,
+                )
+            }
             BottomSheetListItem(
                 icon = Icons.Filled.Add,
                 text = stringResource(R.string.ADD_TO_CATEGORY),

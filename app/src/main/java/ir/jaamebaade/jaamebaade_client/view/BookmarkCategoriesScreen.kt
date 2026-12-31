@@ -185,6 +185,8 @@ fun BookmarkCategoriesScreen(
         BookmarkCategorySheetType.ITEM_ACTIONS -> {
             ItemActionsBottomSheet(
                 onDismiss = viewModel::closeSheet,
+                onMoveUp = if (viewModel.canMoveUp) { { viewModel.moveActiveBookmark(-1) } } else null,
+                onMoveDown = if (viewModel.canMoveDown) { { viewModel.moveActiveBookmark(1) } } else null,
                 onAddToCategory = viewModel::openPicker,
                 onGoToPoem = {
                     viewModel.consumeGoToPoemTarget()?.let { (poetId, poemId, verseId) ->
