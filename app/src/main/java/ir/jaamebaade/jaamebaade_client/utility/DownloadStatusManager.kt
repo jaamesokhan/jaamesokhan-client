@@ -15,6 +15,12 @@ class DownloadStatusManager @Inject constructor(@ApplicationContext context: Con
         sharedPreferences.edit().putString(poetId, status.name).apply()
     }
 
+    fun replaceDownloadStatuses(statuses: Map<String, DownloadStatus>) {
+        sharedPreferences.edit().clear().apply {
+            statuses.forEach { (id, status) -> putString(id, status.name) }
+        }.apply()
+    }
+
     fun getDownloadStatus(poetId: String): DownloadStatus {
         val status = sharedPreferences.getString(poetId, DownloadStatus.NotDownloaded.name)
         return DownloadStatus.valueOf(status ?: DownloadStatus.NotDownloaded.name)
